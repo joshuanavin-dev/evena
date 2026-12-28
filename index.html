@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SplitTrip — Real-Time Group Trip Expense Splitter</title>
   <!-- PWA & Home Screen Installability -->
   <meta name="theme-color" content="#059669" />
@@ -33,49 +33,52 @@
     }
     .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
 
-    /* Web / Mobile Preview Mode Handling */
-    body.preview-web #app {
-      max-width: 1120px;
-      border-radius: 0;
-    }
-    body.preview-mobile #app {
-      max-width: 440px;
-    }
-    body.preview-web #app-nav-bottom {
-      display: none !important;
-    }
-    body.preview-web #main-content {
-      padding-bottom: 2rem;
-    }
+    /* Responsive Desktop Layout */
     @media (min-width: 768px) {
-      body.preview-web .desktop-two-col {
+      #app-nav-bottom {
+        display: none !important;
+      }
+      #main-content {
+        padding-bottom: 2rem;
+      }
+      .desktop-two-col {
         display: grid;
         grid-template-columns: 320px minmax(0, 1fr);
         gap: 1.5rem;
         align-items: start;
       }
-      body.preview-web .desktop-sticky-sidebar {
+      .desktop-sticky-sidebar {
         position: sticky;
         top: 5rem;
       }
-      body.preview-web .desktop-grid-2 {
+      .desktop-grid-2 {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1rem;
       }
-      body.preview-web .desktop-only-flex {
+      .desktop-only-flex {
         display: flex !important;
       }
-      body.preview-web .mobile-only-block {
+      .mobile-only-block {
         display: none !important;
       }
     }
-    body.preview-mobile .desktop-only-flex {
-      display: none !important;
+
+    /* Mobile Safari & Small-Screen Polish */
+    #app-nav-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      #main-content {
+        padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+      }
     }
   </style>
 </head>
-<body class="preview-web text-slate-800 antialiased flex justify-center min-h-screen bg-slate-100">
+<body class="text-slate-800 antialiased flex justify-center min-h-screen bg-slate-100">
 
   <!-- Responsive App Shell -->
   <div id="app" class="w-full max-w-[1120px] bg-slate-50 min-h-screen flex flex-col relative shadow-xl border-x border-slate-200/80 transition-all duration-300">
@@ -104,22 +107,12 @@
         </div>
       </div>
 
-      <!-- Right Controls: Desktop Nav + View Mode Toggle + Identity Switcher -->
+      <!-- Right Controls: Desktop Nav + Identity Switcher -->
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <!-- Desktop Top Tabs -->
         <div class="hidden desktop-only-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
           <button data-tab="expenses" class="desktop-nav-btn px-3 py-1 rounded-lg text-xs font-bold transition">Expenses</button>
           <button data-tab="settle" class="desktop-nav-btn px-3 py-1 rounded-lg text-xs font-bold transition">Settle Up</button>
-        </div>
-
-        <!-- Mobile / Web Preview Switcher Toggle Pill (visible on md+) -->
-        <div class="hidden md:flex items-center bg-slate-100 p-0.5 rounded-full border border-slate-200/80" title="Switch preview layout">
-          <button id="btn-view-mobile" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 transition">
-            <span>📱</span><span>Mobile</span>
-          </button>
-          <button id="btn-view-web" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 transition">
-            <span>💻</span><span>Web</span>
-          </button>
         </div>
 
         <!-- "Viewing as" Identity Switcher -->
@@ -141,7 +134,7 @@
     </main>
 
     <!-- Bottom Navigation (Mobile / Mobile Preview Mode) -->
-    <nav id="app-nav-bottom" class="fixed bottom-0 w-full max-w-[440px] left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around">
+    <nav id="app-nav-bottom" class="fixed bottom-0 w-full left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around">
       <button data-tab="expenses" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-xs font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
@@ -264,7 +257,6 @@
     let currentUserId = null;
     let activeTab = 'landing'; // 'landing' | 'expenses' | 'add' | 'claim' | 'settle'
     let landingMode = 'join';  // 'join' | 'create'
-    let previewMode = 'web';   // 'web' | 'mobile'
     let activeExpenseId = null;
     let editingExpenseId = null;
     let pendingDeleteExpenseId = null;
@@ -327,19 +319,29 @@
     }
 
     function copyText(text, successMsg = 'Copied to clipboard!') {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(successMsg);
-      } catch (e) {
-        showToast('Could not copy automatically');
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Could not copy automatically');
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
       }
     }
 
@@ -1026,24 +1028,6 @@
       document.getElementById('header-room-code').textContent = trip.roomCode;
       document.getElementById('header-home-currency').textContent = trip.homeCurrency;
 
-      // Sync body class for preview mode toggle
-      document.body.classList.toggle('preview-web', previewMode === 'web');
-      document.body.classList.toggle('preview-mobile', previewMode === 'mobile');
-
-      const btnMob = document.getElementById('btn-view-mobile');
-      const btnWeb = document.getElementById('btn-view-web');
-      if (btnMob && btnWeb) {
-        btnMob.classList.toggle('bg-white', previewMode === 'mobile');
-        btnMob.classList.toggle('text-slate-900', previewMode === 'mobile');
-        btnMob.classList.toggle('shadow-xs', previewMode === 'mobile');
-        btnMob.classList.toggle('text-slate-500', previewMode !== 'mobile');
-
-        btnWeb.classList.toggle('bg-white', previewMode === 'web');
-        btnWeb.classList.toggle('text-slate-900', previewMode === 'web');
-        btnWeb.classList.toggle('shadow-xs', previewMode === 'web');
-        btnWeb.classList.toggle('text-slate-500', previewMode !== 'web');
-      }
-
       const select = document.getElementById('viewing-as-select');
       if (trip.members.length > 0 && !trip.members.some(m => m.id === currentUserId)) {
         currentUserId = trip.members[0]?.id;
@@ -1054,6 +1038,12 @@
 
       const activeMember = getMember(trip, currentUserId);
       document.getElementById('viewing-as-dot').style.backgroundColor = activeMember.color;
+
+      // Hide bottom nav on the landing screen so Join/Create stays clean
+      const bottomNav = document.getElementById('app-nav-bottom');
+      if (bottomNav) {
+        bottomNav.classList.toggle('hidden', activeTab === 'landing');
+      }
 
       // Update active nav button styles (mobile bottom nav + desktop top nav)
       document.querySelectorAll('.nav-btn, .desktop-nav-btn').forEach(btn => {
@@ -1635,6 +1625,12 @@
 
       return `
         <div class="animate-fade space-y-4">
+          <div class="flex items-center justify-between">
+            <button id="btn-settle-back" class="flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              Back to Expenses
+            </button>
+          </div>
           <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Trip Settlement (${trip.homeCurrency})</p>
@@ -1958,6 +1954,7 @@
       });
 
       // Settle Up View
+      document.getElementById('btn-settle-back')?.addEventListener('click', () => { activeTab = 'expenses'; renderMain(); });
       document.querySelectorAll('[data-toggle-settled]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const key = btn.dataset.toggleSettled;
@@ -2000,16 +1997,6 @@
     });
     document.getElementById('confirm-modal').addEventListener('click', e => {
       if (e.target.id === 'confirm-modal') closeConfirmDelete();
-    });
-
-    // Mobile / Web Preview Mode Toggle
-    document.getElementById('btn-view-mobile')?.addEventListener('click', () => {
-      previewMode = 'mobile';
-      renderHeader();
-    });
-    document.getElementById('btn-view-web')?.addEventListener('click', () => {
-      previewMode = 'web';
-      renderHeader();
     });
 
     document.querySelectorAll('.nav-btn, .desktop-nav-btn').forEach(btn => {
