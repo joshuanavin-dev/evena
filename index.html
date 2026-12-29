@@ -3,236 +3,179 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SplitTrip — Real-Time Group Trip Expense Splitter</title>
+  <title>Evenly — Real-Time Group Expense Splitter</title>
   <!-- PWA & Home Screen Installability -->
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#063226" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SplitTrip" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23059669'/%3E%3Ctext x='50' y='67' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23059669'/%3E%3Ctext x='50' y='67' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E" />
+  <meta name="apple-mobile-web-app-title" content="Evenly" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23063226'/%3E%3Cpath d='M20 47 A30 30 0 0 1 80 47 Z' fill='%23ffffff'/%3E%3Cpath d='M20 53 A30 30 0 0 0 72.5 73 L63.5 64 A18 18 0 0 1 32 53 Z' fill='%2371997c'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23063226'/%3E%3Cpath d='M20 47 A30 30 0 0 1 80 47 Z' fill='%23ffffff'/%3E%3Cpath d='M20 53 A30 30 0 0 0 72.5 73 L63.5 64 A18 18 0 0 1 32 53 Z' fill='%2371997c'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tesseract.js for Client-Side Receipt OCR -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <!-- Google Fonts: Inter -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#063226',
+              dark: '#04241b',
+              light: '#0c4a39',
+              sage: '#71997c',
+              'sage-light': '#a3bfa9',
+              'sage-soft': '#eef4f0',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
+      background-color: #f8faf9;
+      color: #063226;
       -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
 
-    /* Responsive Desktop Layout */
-    @media (min-width: 768px) {
-      #app-nav-bottom {
-        display: none !important;
-      }
-      #main-content {
-        padding-bottom: 2rem;
-      }
-      .desktop-two-col {
-        display: grid;
-        grid-template-columns: 320px minmax(0, 1fr);
-        gap: 1.5rem;
-        align-items: start;
-      }
-      .desktop-sticky-sidebar {
-        position: sticky;
-        top: 5rem;
-      }
-      .desktop-grid-2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-      }
-      .desktop-only-flex {
-        display: flex !important;
-      }
-      .mobile-only-block {
-        display: none !important;
-      }
-    }
-
-    /* Mobile Safari & Small-Screen Polish */
-    #app-nav-bottom {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-    }
+    /* Prevent iOS Safari auto-zoom on small inputs */
     @media (max-width: 767px) {
       input, select, textarea {
         font-size: 16px !important;
       }
-      #main-content {
-        padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+
+    /* iOS Safe Area Padding for Bottom Nav */
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .main-safe-bottom {
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .main-safe-bottom {
+        padding-bottom: 3rem;
       }
+    }
+
+    /* Smooth subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased flex justify-center min-h-screen bg-slate-100">
+<body class="min-h-screen flex flex-col bg-[#f8faf9] text-slate-900">
 
-  <!-- Responsive App Shell -->
-  <div id="app" class="w-full max-w-[1120px] bg-slate-50 min-h-screen flex flex-col relative shadow-xl border-x border-slate-200/80 transition-all duration-300">
-
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Active Room -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm shadow-brand/20 shrink-0">
+          <!-- Evenly split-circle mark -->
+          <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M16 47 A34 34 0 0 1 84 47 Z" fill="#ffffff" />
+            <path d="M16 53 A34 34 0 0 0 75 76 L64 65 A20 20 0 0 1 30 53 Z" fill="#a3bfa9" />
           </svg>
         </div>
         <div class="min-w-0">
-          <button id="btn-open-trip-modal" class="flex items-center gap-1 text-left group">
-            <h1 id="header-trip-name" class="text-sm font-extrabold text-slate-900 truncate group-hover:text-emerald-600 transition">SplitTrip</h1>
-            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <button id="btn-open-trip-modal" class="flex items-center gap-1 text-left group" type="button">
+            <h1 id="header-trip-name" class="text-sm sm:text-base font-extrabold text-brand truncate group-hover:text-brand-sage transition">evenly</h1>
+            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
-          <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Connecting..."></span>
-            <span id="header-room-code" role="button" tabindex="0" title="Share Room Code" class="font-mono font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-1.5 py-0.5 rounded transition cursor-pointer">------</span>
-            <span>•</span>
-            <span id="header-home-currency">SGD</span>
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+            <span id="sync-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sync-status">Connecting…</span>
+            <span id="header-room-badge" class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-brand-sage-soft text-brand font-mono text-[10px] font-semibold ml-1"></span>
           </div>
         </div>
       </div>
 
-      <!-- Right Controls: Desktop Nav + Identity Switcher -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- Desktop Top Tabs -->
-        <div class="hidden desktop-only-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-          <button data-tab="expenses" class="desktop-nav-btn px-3 py-1 rounded-lg text-xs font-bold transition">Expenses</button>
-          <button data-tab="settle" class="desktop-nav-btn px-3 py-1 rounded-lg text-xs font-bold transition">Settle Up</button>
-        </div>
-
-        <!-- "Viewing as" Identity Switcher -->
-        <div class="shrink-0">
-          <label for="viewing-as-select" class="sr-only">Viewing as</label>
-          <div class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200/70 transition rounded-full pl-2 pr-2.5 py-1 border border-slate-200/80">
-            <span id="viewing-as-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <select id="viewing-as-select" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer pr-0.5">
-              <!-- Populated dynamically -->
-            </select>
-          </div>
-        </div>
+      <!-- Desktop Navigation Tabs (Hidden on mobile & landing screen) -->
+      <div id="desktop-nav-tabs" class="hidden items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
+        <button id="tab-desktop-expenses" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-brand shadow-sm">
+          Expenses
+        </button>
+        <button id="tab-desktop-settle" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-brand">
+          Settle Up
+        </button>
       </div>
-    </header>
 
-    <!-- Main Content Area -->
-    <main id="main-content" class="flex-1 p-4 sm:p-6 pb-24 overflow-y-auto space-y-4">
-      <!-- Views rendered dynamically -->
-    </main>
+      <!-- Right Actions -->
+      <div id="header-actions" class="hidden items-center gap-2 shrink-0">
+        <button id="btn-header-share" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+        <button id="btn-header-add" type="button" class="hidden md:inline-flex px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-light text-white text-xs font-semibold items-center gap-1.5 shadow-sm shadow-brand/20 transition">
+          <span>+ Add Expense</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-    <!-- Bottom Navigation (Mobile / Mobile Preview Mode) -->
-    <nav id="app-nav-bottom" class="fixed bottom-0 w-full left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around">
-      <button data-tab="expenses" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-xs font-semibold transition">
+  <!-- Main Content Container -->
+  <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 main-safe-bottom">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (Visible only on < 768px and when inside a room) -->
+  <nav id="app-nav-bottom" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom md:hidden">
+    <div class="w-full px-3 pt-2 flex items-center justify-around">
+      <button id="tab-mobile-expenses" type="button" class="flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-brand font-semibold text-[11px] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
         </svg>
         <span>Expenses</span>
       </button>
 
-      <button data-tab="add" class="nav-btn flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 hover:brightness-105 active:scale-95 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <button id="tab-mobile-add" type="button" class="-mt-5 w-14 h-14 rounded-2xl bg-brand hover:bg-brand-light text-white shadow-lg shadow-brand/30 flex items-center justify-center transition active:scale-95" aria-label="Add Expense">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span>Add Expense</span>
       </button>
 
-      <button data-tab="settle" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-xs font-semibold transition">
+      <button id="tab-mobile-settle" type="button" class="flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-slate-500 font-semibold text-[11px] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
         <span>Settle Up</span>
       </button>
-    </nav>
-
-    <!-- Trip & Friends Modal -->
-    <div id="trip-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
-      <div class="w-full max-w-[420px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-fade max-h-[85vh] flex flex-col">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h2 class="text-base font-bold text-slate-900">Trip & Friends</h2>
-          <button id="btn-close-trip-modal" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <div id="trip-modal-body" class="p-5 overflow-y-auto space-y-5">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
     </div>
+  </nav>
 
-    <!-- Share Link / Room Code Modal -->
-    <div id="share-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
-      <div class="w-full max-w-[420px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-fade">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h2 class="text-base font-bold text-slate-900">Share Trip Room</h2>
-          <button id="btn-close-share-modal" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <div id="share-modal-body" class="p-5 space-y-4">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </div>
+  <!-- Modal Container -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"></div>
 
-    <!-- Confirm Delete Modal (no native confirm()) -->
-    <div id="confirm-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-      <div class="w-full max-w-[340px] bg-white rounded-3xl shadow-2xl p-5 space-y-4 animate-fade">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Delete Expense?</h3>
-            <p id="confirm-modal-desc" class="text-xs text-slate-500 mt-0.5">This will remove the expense for everyone in the room.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 pt-1">
-          <button id="btn-confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancel</button>
-          <button id="btn-confirm-delete" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Delete</button>
-        </div>
-      </div>
-    </div>
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
-      Notification
-    </div>
-  </div>
+  <!-- Firebase SDK (Compat v10 for simple single-file usage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <!-- Firebase + App Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script>
     // =========================================================================
-    // 1. CONSTANTS, FIREBASE SETUP & APP STATE
+    // 1. Firebase Configuration & Initialization
+    //    (Note: project ID remains your existing Firebase project so all
+    //    existing rooms & data stay connected.)
     // =========================================================================
-    const MEMBER_COLORS = ['#10b981', '#6366f1', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#ef4444', '#14b8a6'];
-    const CURRENCIES = ['SGD', 'JPY', 'USD', 'EUR', 'MYR', 'THB', 'KRW', 'GBP', 'AUD'];
-    const SAMPLE_ROOM_CODE = 'TKY842';
-    const VIEWING_AS_PREFIX = 'splittrip_viewing_as_';
-
-    const DEFAULT_FIREBASE_CONFIG = {
+    const firebaseConfig = {
       apiKey: "AIzaSyCEmGRQQteuLmGMbjyJy8rmL-U6HIV75nQ",
       authDomain: "splittrip-db92e.firebaseapp.com",
       projectId: "splittrip-db92e",
@@ -241,31 +184,93 @@
       appId: "1:752383925600:web:308c13120aff3bebde9205"
     };
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'splittrip-prod';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
-
+    const APP_ID = 'evenly-default';
     let db = null;
     let auth = null;
-    let currentUser = null;
-    let roomUnsubscribe = null;
-    let expensesUnsubscribe = null;
+    let firebaseReady = false;
+    let unsubscribeRoom = null;
+    let unsubscribeExpenses = null;
 
-    // App State
+    // =========================================================================
+    // 2. App State
+    // =========================================================================
+    let activeTab = 'landing'; // 'landing' | 'expenses' | 'settle'
     let activeRoomCode = null;
     let activeTrip = null;
     let expenses = [];
     let currentUserId = null;
-    let activeTab = 'landing'; // 'landing' | 'expenses' | 'add' | 'claim' | 'settle'
-    let landingMode = 'join';  // 'join' | 'create'
-    let activeExpenseId = null;
-    let editingExpenseId = null;
-    let pendingDeleteExpenseId = null;
-    let showReceiptPreview = false;
-    let showRawOcrDrawer = false;
-    let ocrStatus = { running: false, text: '', progress: 0, error: '' };
-    let addForm = null;
 
-    const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const CURRENCIES = [
+      { code: 'SGD', symbol: 'S$', rateToSGD: 1 },
+      { code: 'USD', symbol: '$', rateToSGD: 1.35 },
+      { code: 'JPY', symbol: '¥', rateToSGD: 0.0089 },
+      { code: 'EUR', symbol: '€', rateToSGD: 1.46 },
+      { code: 'GBP', symbol: '£', rateToSGD: 1.71 },
+      { code: 'MYR', symbol: 'RM', rateToSGD: 0.30 },
+      { code: 'THB', symbol: '฿', rateToSGD: 0.039 },
+      { code: 'KRW', symbol: '₩', rateToSGD: 0.00098 },
+      { code: 'AUD', symbol: 'A$', rateToSGD: 0.89 },
+      { code: 'TWD', symbol: 'NT$', rateToSGD: 0.042 },
+    ];
+
+    const MEMBER_COLORS = [
+      'bg-[#e6efe9] text-[#063226]',
+      'bg-blue-100 text-blue-700',
+      'bg-amber-100 text-amber-800',
+      'bg-rose-100 text-rose-700',
+      'bg-purple-100 text-purple-700',
+      'bg-cyan-100 text-cyan-700',
+      'bg-orange-100 text-orange-700',
+      'bg-indigo-100 text-indigo-700',
+    ];
+
+    // =========================================================================
+    // 3. Utilities
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-brand' : 'bg-slate-900';
+      el.className = `${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition-all duration-300`;
+      el.textContent = message;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function setSyncStatus(status, color = 'green') {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-status');
+      if (!dot || !label) return;
+      dot.className = `inline-block w-2 h-2 rounded-full ${
+        color === 'green' ? 'bg-brand-sage' : color === 'red' ? 'bg-rose-500' : 'bg-amber-400'
+      }`;
+      label.textContent = status;
+    }
+
+    function getActiveTrip() {
+      return activeTrip || {
+        name: 'evenly',
+        roomCode: activeRoomCode || '------',
+        homeCurrency: 'SGD',
+        members: [],
+      };
+    }
+
+    function getMember(id) {
+      const trip = getActiveTrip();
+      return trip.members.find(m => m.id === id) || { id, name: 'Unknown', color: 'bg-slate-100 text-slate-600' };
+    }
+
+    function formatMoney(amount, currencyCode = 'SGD') {
+      const c = CURRENCIES.find(x => x.code === currencyCode) || { symbol: currencyCode + ' ' };
+      const num = Number(amount) || 0;
+      const decimals = ['JPY', 'KRW'].includes(currencyCode) ? 0 : 2;
+      return `${c.symbol}${num.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+    }
 
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -274,1800 +279,985 @@
       return code;
     }
 
+    function generateId() {
+      return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
     }
 
-    function fmtMoney(amount, currency = 'SGD') {
-      const num = Number(amount) || 0;
-      const decimals = (currency === 'JPY' || currency === 'KRW') ? 0 : 2;
-      const symMap = { SGD: 'S$', JPY: '¥', USD: '$', EUR: '€', GBP: '£', MYR: 'RM', THB: '฿', KRW: '₩', AUD: 'A$' };
-      const sym = symMap[currency] || `${currency} `;
-      return `${sym}${num.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
-    }
-
-    function getMember(trip, memberId) {
-      const members = trip?.members || [];
-      return members.find(m => m.id === memberId) || { id: memberId || 'unknown', name: 'Friend', color: '#94a3b8' };
-    }
-
-    function saveViewingAs(roomCode, memberId) {
-      try {
-        if (roomCode && memberId) localStorage.setItem(VIEWING_AS_PREFIX + roomCode, memberId);
-      } catch (e) {}
-    }
-
-    function loadViewingAs(roomCode) {
-      try {
-        return roomCode ? localStorage.getItem(VIEWING_AS_PREFIX + roomCode) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
-
-    function copyText(text, successMsg = 'Copied to clipboard!') {
-      const fallbackCopy = () => {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast(successMsg);
-        } catch (e) {
-          showToast('Could not copy automatically');
-        }
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast(successMsg))
-          .catch(fallbackCopy);
-      } else {
-        fallbackCopy();
-      }
-    }
-
-    function getShareUrl(roomCode) {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('room', roomCode);
-        return url.toString();
-      } catch (e) {
-        return `${window.location.href.split('?')[0]}?room=${roomCode}`;
-      }
-    }
-
-    function setSyncStatus(status) {
-      const dot = document.getElementById('sync-dot');
-      if (!dot) return;
-      dot.classList.remove('bg-emerald-500', 'bg-amber-400', 'bg-rose-500');
-      if (status === 'live') {
-        dot.classList.add('bg-emerald-500');
-        dot.title = 'Live synced with room';
-      } else if (status === 'offline') {
-        dot.classList.add('bg-rose-500');
-        dot.title = 'Sync error / offline';
-      } else {
-        dot.classList.add('bg-amber-400');
-        dot.title = 'Connecting...';
-      }
-    }
-
-    // Firestore Path Helpers
-    function roomDocRef(roomCode) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode.toUpperCase());
-    }
-    function expensesColRef(roomCode) {
-      return collection(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode.toUpperCase(), 'expenses');
-    }
-    function expenseDocRef(roomCode, expenseId) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode.toUpperCase(), 'expenses', expenseId);
-    }
-
-    // =========================================================================
-    // 2. FIRESTORE SYNC HELPERS
-    // =========================================================================
-    async function seedSampleRoomIfMissing() {
-      try {
-        const ref = roomDocRef(SAMPLE_ROOM_CODE);
-        const snap = await getDoc(ref);
-        if (snap.exists()) return;
-
-        const m1 = { id: 'm_me', name: 'You', color: '#10b981' };
-        const m2 = { id: 'm_alex', name: 'Alex', color: '#6366f1' };
-        const m3 = { id: 'm_sam', name: 'Sam', color: '#f59e0b' };
-        const m4 = { id: 'm_maya', name: 'Maya', color: '#ec4899' };
-
-        await setDoc(ref, {
-          name: 'Tokyo 2026',
-          roomCode: SAMPLE_ROOM_CODE,
-          homeCurrency: 'SGD',
-          members: [m1, m2, m3, m4],
-          settledTransfers: {},
-          createdAt: Date.now()
-        });
-
-        await setDoc(expenseDocRef(SAMPLE_ROOM_CODE, 'exp_ichiran'), {
-          id: 'exp_ichiran',
-          title: 'Ichiran Ramen Lunch',
-          category: 'food',
-          date: '2026-03-14',
-          type: 'itemized',
-          payerId: 'm_me',
-          currency: 'JPY',
-          exchangeRate: 0.0088,
-          discountType: 'percent',
-          discountValue: 5,
-          taxType: 'percent',
-          taxValue: 10,
-          tipType: 'percent',
-          tipValue: 0,
-          receiptImage: null,
-          rawOcrText: '',
-          createdAt: Date.now() - 20000,
-          items: [
-            { id: 'i_1', name: 'Tonkotsu Ramen', price: 1180, claimedBy: ['m_me'] },
-            { id: 'i_2', name: 'Extra Chashu Ramen', price: 1480, claimedBy: ['m_alex'] },
-            { id: 'i_3', name: 'Matcha Almond Pudding', price: 480, claimedBy: ['m_sam', 'm_maya'] },
-            { id: 'i_4', name: 'Asahi Draft Beer', price: 620, claimedBy: [] }
-          ]
-        });
-
-        await setDoc(expenseDocRef(SAMPLE_ROOM_CODE, 'exp_kart'), {
-          id: 'exp_kart',
-          title: 'Shibuya Go-Kart Package',
-          category: 'activity',
-          date: '2026-03-14',
-          type: 'quick',
-          payerId: 'm_alex',
-          currency: 'JPY',
-          exchangeRate: 0.0088,
-          totalAmount: 36000,
-          participantIds: ['m_me', 'm_alex', 'm_sam', 'm_maya'],
-          createdAt: Date.now() - 10000
-        });
-      } catch (e) {
-        console.warn('Could not seed sample room:', e);
-      }
-    }
-
-    function unsubscribeRoom() {
-      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
-      if (expensesUnsubscribe) { expensesUnsubscribe(); expensesUnsubscribe = null; }
-    }
-
-    function subscribeToRoom(code) {
-      unsubscribeRoom();
-      setSyncStatus('connecting');
-
-      roomUnsubscribe = onSnapshot(roomDocRef(code), snap => {
-        if (!snap.exists()) {
-          showToast('Room not found');
-          leaveRoom();
-          return;
-        }
-        activeTrip = snap.data();
-        const savedUser = loadViewingAs(code);
-        if (savedUser && activeTrip.members.some(m => m.id === savedUser)) {
-          currentUserId = savedUser;
-        } else if (!currentUserId || !activeTrip.members.some(m => m.id === currentUserId)) {
-          currentUserId = activeTrip.members[0]?.id;
-        }
-        setSyncStatus('live');
-        renderMain();
-      }, err => {
-        console.error('Room listener error:', err);
-        setSyncStatus('offline');
-      });
-
-      expensesUnsubscribe = onSnapshot(expensesColRef(code), snap => {
-        const list = [];
-        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
-        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        expenses = list;
-        renderMain();
-      }, err => {
-        console.error('Expenses listener error:', err);
-        setSyncStatus('offline');
-      });
-    }
-
-    async function joinRoom(rawCode, opts = {}) {
-      const code = (rawCode || '').trim().toUpperCase();
-      if (!code || code.length < 4) {
-        showToast('Enter a valid 6-character room code');
-        return false;
-      }
-      try {
-        const snap = await getDoc(roomDocRef(code));
-        if (!snap.exists()) {
-          if (!opts.silentIfMissing) showToast(`Room "${code}" not found`);
-          return false;
-        }
-        activeRoomCode = code;
-        activeTrip = snap.data();
-        const savedUser = loadViewingAs(code);
-        currentUserId = (savedUser && activeTrip.members.some(m => m.id === savedUser))
-          ? savedUser
-          : activeTrip.members[0]?.id;
-        activeTab = 'expenses';
-        subscribeToRoom(code);
-        showToast(`Joined ${activeTrip.name}!`);
-        return true;
-      } catch (err) {
-        console.error('Join room error:', err);
-        showToast('Could not join room. Check connection.');
-        return false;
-      }
-    }
-
-    async function createNewRoom(name, homeCurrency, memberNames) {
-      const code = generateRoomCode();
-      const members = memberNames.map((n, idx) => ({
-        id: uid('m'),
-        name: n,
-        color: MEMBER_COLORS[idx % MEMBER_COLORS.length]
-      }));
-      const tripData = {
-        name: name.trim() || 'New Trip',
-        roomCode: code,
-        homeCurrency: homeCurrency || 'SGD',
-        members,
-        settledTransfers: {},
-        createdAt: Date.now()
-      };
-      try {
-        await setDoc(roomDocRef(code), tripData);
-        activeRoomCode = code;
-        activeTrip = tripData;
-        expenses = [];
-        currentUserId = members[0]?.id;
-        saveViewingAs(code, currentUserId);
-        activeTab = 'expenses';
-        subscribeToRoom(code);
-        showToast(`Room ${code} created!`);
-      } catch (err) {
-        console.error('Create room error:', err);
-        showToast('Could not create room. Check Firestore rules.');
-      }
-    }
-
-    function leaveRoom() {
-      unsubscribeRoom();
-      activeRoomCode = null;
-      activeTrip = null;
-      expenses = [];
-      activeExpenseId = null;
-      editingExpenseId = null;
-      activeTab = 'landing';
-      renderMain();
-    }
-
-    async function updateRoomField(partial) {
-      if (!activeRoomCode) return;
-      try {
-        await updateDoc(roomDocRef(activeRoomCode), partial);
-      } catch (err) {
-        console.error('Update room error:', err);
-        showToast('Failed to sync update');
-      }
-    }
-
-    async function saveExpenseToCloud(expObj) {
-      if (!activeRoomCode) return;
-      try {
-        await setDoc(expenseDocRef(activeRoomCode, expObj.id), expObj);
-      } catch (err) {
-        console.error('Save expense error:', err);
-        showToast('Failed to save expense');
-      }
-    }
-
-    async function deleteExpenseFromCloud(expenseId) {
-      if (!activeRoomCode || !expenseId) return;
-      try {
-        await deleteDoc(expenseDocRef(activeRoomCode, expenseId));
-        showToast('Expense deleted');
-      } catch (err) {
-        console.error('Delete expense error:', err);
-        showToast('Failed to delete expense');
-      }
-    }
-
-    // =========================================================================
-    // 3. OCR PARSER, IMAGE COMPRESSION & CLIENT-SIDE TESSERACT.JS
-    // =========================================================================
-    function compressReceiptImage(dataUrl, maxWidth = 1000, quality = 0.65) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          let w = img.width;
-          let h = img.height;
-          if (w > maxWidth) {
-            h = Math.round((h * maxWidth) / w);
-            w = maxWidth;
-          }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          try {
+    // Compress receipt image before saving to Firestore (prevents 1MB limit errors)
+    function compressImageFile(file, maxWidth = 1000, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality));
-          } catch (e) {
-            resolve(dataUrl);
-          }
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
         };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
 
-    function parseOcrReceiptText(rawText) {
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const ignoreKeywords = /\b(subtotal|sub total|total|change|cash|card|visa|mastercard|thank you|receipt|tax|vat|gst|service charge|discount|balance|tender|approved|auth|tel|phone|date|time)\b/i;
-      const priceRegex = /(?:[¥$€£]|SGD|JPY|USD|EUR|THB|KRW|MYR)?\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*$/i;
-
-      const parsed = [];
-      for (const line of lines) {
-        if (ignoreKeywords.test(line)) continue;
-        const match = line.match(priceRegex);
-        if (!match) continue;
-        const rawPrice = match[1].replace(/,/g, '');
-        const price = parseFloat(rawPrice);
-        if (!Number.isFinite(price) || price <= 0) continue;
-
-        let name = line.slice(0, match.index).replace(/[¥$€£\-:•*]+$/g, '').trim();
-        name = name.replace(/\s{2,}/g, ' ');
-        if (name.length < 2) continue;
-
-        parsed.push({ id: uid('i'), name, price, claimedBy: [] });
-      }
-      return parsed;
-    }
-
-    async function runRealOcr(imageDataUrl) {
-      if (typeof Tesseract === 'undefined') {
-        ocrStatus = { running: false, text: '', progress: 0, error: 'OCR library not loaded. Check your connection or use Simulate OCR.' };
-        renderMain();
-        return;
-      }
-      ocrStatus = { running: true, text: 'Reading receipt...', progress: 5, error: '' };
-      renderMain();
-
-      try {
-        const result = await Tesseract.recognize(imageDataUrl, 'eng', {
-          logger: m => {
-            if (m.status === 'recognizing text') {
-              ocrStatus.progress = Math.max(10, Math.round((m.progress || 0) * 100));
-              ocrStatus.text = `Reading receipt... ${ocrStatus.progress}%`;
-              const bar = document.getElementById('ocr-progress-bar');
-              const lbl = document.getElementById('ocr-status-label');
-              if (bar) bar.style.width = `${ocrStatus.progress}%`;
-              if (lbl) lbl.textContent = ocrStatus.text;
-            } else if (m.status) {
-              ocrStatus.text = m.status.charAt(0).toUpperCase() + m.status.slice(1) + '...';
-              const lbl = document.getElementById('ocr-status-label');
-              if (lbl) lbl.textContent = ocrStatus.text;
-            }
-          }
-        });
-
-        const text = (result?.data?.text || '').trim();
-        addForm.rawOcrText = text;
-        const extracted = parseOcrReceiptText(text);
-        if (extracted.length > 0) {
-          addForm.items = extracted;
-          showToast(`Found ${extracted.length} item${extracted.length > 1 ? 's' : ''} from receipt!`);
-        } else {
-          showRawOcrDrawer = true;
-          showToast('No price lines detected — inspect raw OCR text.');
-        }
-        ocrStatus = { running: false, text: '', progress: 100, error: '' };
-      } catch (err) {
-        console.error('OCR failed:', err);
-        ocrStatus = { running: false, text: '', progress: 0, error: 'Could not read receipt image. Try another photo or add items manually.' };
-      }
-      renderMain();
-    }
-
     // =========================================================================
-    // 4. MATH ENGINE (Proportional Discount, Tax, Tip & Minimum Transfers)
+    // 4. Balance & Settlement Calculations
     // =========================================================================
-    function calcExpenseTotals(exp) {
-      if (exp.type === 'quick') {
-        const origTotal = Number(exp.totalAmount) || 0;
-        const rate = Number(exp.exchangeRate) || 1;
-        const homeTotal = origTotal * rate;
-        const perPersonOrig = {};
-        const count = (exp.participantIds || []).length;
-        if (count > 0) {
-          const share = origTotal / count;
-          exp.participantIds.forEach(pid => { perPersonOrig[pid] = share; });
-        }
-        return {
-          rawSubtotal: origTotal, discountAmt: 0, adjustedSubtotal: origTotal,
-          taxAmt: 0, tipAmt: 0, finalOrigTotal: origTotal, finalHomeTotal: homeTotal,
-          unclaimedCount: 0, unclaimedOrig: 0, perPersonOrig,
-          perPersonHome: Object.fromEntries(Object.entries(perPersonOrig).map(([k, v]) => [k, v * rate]))
-        };
-      }
-
-      const items = exp.items || [];
-      const rawSubtotal = items.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
-      const discVal = Number(exp.discountValue) || 0;
-      const discountAmt = exp.discountType === 'percent' ? rawSubtotal * (discVal / 100) : Math.min(discVal, rawSubtotal);
-      const adjustedSubtotal = Math.max(0, rawSubtotal - discountAmt);
-
-      const taxVal = Number(exp.taxValue) || 0;
-      const taxAmt = exp.taxType === 'percent' ? adjustedSubtotal * (taxVal / 100) : taxVal;
-
-      const tipVal = Number(exp.tipValue) || 0;
-      const tipAmt = exp.tipType === 'percent' ? adjustedSubtotal * (tipVal / 100) : tipVal;
-
-      const finalOrigTotal = adjustedSubtotal + taxAmt + tipAmt;
+    function getExpenseHomeTotal(exp) {
       const rate = Number(exp.exchangeRate) || 1;
-      const finalHomeTotal = finalOrigTotal * rate;
-
-      const personRaw = {};
-      let unclaimedCount = 0;
-      let unclaimedRaw = 0;
-
-      items.forEach(it => {
-        const price = Number(it.price) || 0;
-        const claimants = it.claimedBy || [];
-        if (claimants.length === 0) {
-          unclaimedCount++;
-          unclaimedRaw += price;
-        } else {
-          const share = price / claimants.length;
-          claimants.forEach(pid => { personRaw[pid] = (personRaw[pid] || 0) + share; });
-        }
-      });
-
-      const multiplier = rawSubtotal > 0 ? (finalOrigTotal / rawSubtotal) : 0;
-      const perPersonOrig = {};
-      const perPersonHome = {};
-      Object.entries(personRaw).forEach(([pid, rawAmt]) => {
-        const adjusted = rawAmt * multiplier;
-        perPersonOrig[pid] = adjusted;
-        perPersonHome[pid] = adjusted * rate;
-      });
-
-      return {
-        rawSubtotal, discountAmt, adjustedSubtotal, taxAmt, tipAmt,
-        finalOrigTotal, finalHomeTotal, unclaimedCount,
-        unclaimedOrig: unclaimedRaw * multiplier, perPersonOrig, perPersonHome
-      };
+      const itemsTotal = (exp.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+      return itemsTotal * rate;
     }
 
-    function calculateTripBalances(trip, expList) {
-      const paidHome = {};
-      const owedHome = {};
-      (trip.members || []).forEach(m => { paidHome[m.id] = 0; owedHome[m.id] = 0; });
+    function calculateBalances() {
+      const trip = getActiveTrip();
+      const paid = {};
+      const owed = {};
+      const net = {};
 
-      let totalTripHome = 0;
-      expList.forEach(exp => {
-        const calc = calcExpenseTotals(exp);
-        totalTripHome += calc.finalHomeTotal;
-        if (paidHome[exp.payerId] !== undefined) paidHome[exp.payerId] += calc.finalHomeTotal;
-        Object.entries(calc.perPersonHome).forEach(([pid, amt]) => {
-          if (owedHome[pid] !== undefined) owedHome[pid] += amt;
+      trip.members.forEach(m => {
+        paid[m.id] = 0;
+        owed[m.id] = 0;
+        net[m.id] = 0;
+      });
+
+      expenses.forEach(exp => {
+        const rate = Number(exp.exchangeRate) || 1;
+        const expTotalHome = getExpenseHomeTotal(exp);
+        if (exp.paidBy && paid[exp.paidBy] !== undefined) {
+          paid[exp.paidBy] += expTotalHome;
+        }
+        (exp.items || []).forEach(it => {
+          const amtHome = (Number(it.amount) || 0) * rate;
+          const claimers = Array.isArray(it.claimedBy) ? it.claimedBy.filter(id => owed[id] !== undefined) : [];
+          if (claimers.length > 0) {
+            const share = amtHome / claimers.length;
+            claimers.forEach(uid => { owed[uid] += share; });
+          }
         });
       });
 
-      const stats = (trip.members || []).map(m => ({
-        member: m,
-        paidHome: paidHome[m.id] || 0,
-        owedHome: owedHome[m.id] || 0,
-        netHome: (paidHome[m.id] || 0) - (owedHome[m.id] || 0)
-      }));
+      trip.members.forEach(m => {
+        net[m.id] = paid[m.id] - owed[m.id];
+      });
 
-      const debtors = stats.filter(s => s.netHome < -0.005).map(s => ({ id: s.member.id, name: s.member.name, amt: -s.netHome }));
-      const creditors = stats.filter(s => s.netHome > 0.005).map(s => ({ id: s.member.id, name: s.member.name, amt: s.netHome }));
-      debtors.sort((a, b) => b.amt - a.amt);
-      creditors.sort((a, b) => b.amt - a.amt);
+      const debtors = [];
+      const creditors = [];
+      trip.members.forEach(m => {
+        const val = Math.round(net[m.id] * 100) / 100;
+        if (val < -0.01) debtors.push({ id: m.id, amount: -val });
+        else if (val > 0.01) creditors.push({ id: m.id, amount: val });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
 
       const transfers = [];
       let i = 0, j = 0;
       while (i < debtors.length && j < creditors.length) {
         const d = debtors[i];
         const c = creditors[j];
-        const amt = Math.min(d.amt, c.amt);
-        if (amt > 0.01) {
-          transfers.push({
-            key: `${d.id}_to_${c.id}_${amt.toFixed(2)}`,
-            fromId: d.id, fromName: d.name,
-            toId: c.id, toName: c.name,
-            amount: amt
-          });
+        const pay = Math.min(d.amount, c.amount);
+        if (pay > 0.01) {
+          transfers.push({ from: d.id, to: c.id, amount: pay });
         }
-        d.amt -= amt;
-        c.amt -= amt;
-        if (d.amt < 0.01) i++;
-        if (c.amt < 0.01) j++;
+        d.amount -= pay;
+        c.amount -= pay;
+        if (d.amount < 0.01) i++;
+        if (c.amount < 0.01) j++;
       }
 
-      return { stats, totalTripHome, transfers };
-    }
+      const totalSpend = expenses.reduce((s, e) => s + getExpenseHomeTotal(e), 0);
+      const unclaimedCount = expenses.reduce((s, e) => {
+        return s + (e.items || []).filter(it => !it.claimedBy || it.claimedBy.length === 0).length;
+      }, 0);
 
-    function generateSettlementSummary(trip, expList) {
-      const { stats, totalTripHome, transfers } = calculateTripBalances(trip, expList);
-      const settledMap = trip.settledTransfers || {};
-      const lines = [
-        `🧾 *${trip.name} — Settlement Summary*`,
-        `🔑 Room Code: ${trip.roomCode}`,
-        `💰 Total Spend: ${fmtMoney(totalTripHome, trip.homeCurrency)}`,
-        ``,
-        `📊 *Net Balances (${trip.homeCurrency})*`
-      ];
-
-      stats.forEach(s => {
-        const sign = s.netHome >= 0 ? '+' : '-';
-        const status = Math.abs(s.netHome) < 0.01 ? ' (settled)' : (s.netHome > 0 ? ' (owed)' : ' (owes)');
-        lines.push(`• ${s.member.name}: ${sign}${fmtMoney(Math.abs(s.netHome), trip.homeCurrency)}${status}`);
-      });
-
-      lines.push(``, `💸 *Who Pays Whom*`);
-      if (transfers.length === 0) {
-        lines.push(`✅ Everyone is settled up!`);
-      } else {
-        transfers.forEach(t => {
-          const settled = !!settledMap[t.key];
-          lines.push(`${settled ? '✅' : '➡️'} ${t.fromName} pays ${t.toName}: ${fmtMoney(t.amount, trip.homeCurrency)}${settled ? ' [Settled]' : ''}`);
-        });
-      }
-      lines.push(``, `🔗 Join/View: ${getShareUrl(trip.roomCode)}`);
-      return lines.join('\n');
+      return { paid, owed, net, transfers, totalSpend, unclaimedCount };
     }
 
     // =========================================================================
-    // 5. FORM HELPERS & MODALS
+    // 5. Firebase Firestore Helpers
     // =========================================================================
-    function createEmptyAddForm() {
-      return {
-        mode: 'itemized',
-        title: '',
-        category: 'food',
-        date: new Date().toISOString().slice(0, 10),
-        payerId: currentUserId || activeTrip.members[0]?.id,
-        currency: activeTrip.homeCurrency === 'JPY' ? 'JPY' : 'JPY',
-        exchangeRate: activeTrip.homeCurrency === 'JPY' ? 1.0 : 0.0088,
-        totalAmount: '',
-        participantIds: activeTrip.members.map(m => m.id),
-        discountType: 'percent',
-        discountValue: 0,
-        taxType: 'percent',
-        taxValue: 10,
-        tipType: 'percent',
-        tipValue: 0,
-        receiptImage: null,
-        rawOcrText: '',
-        items: [{ id: uid('i'), name: '', price: '', claimedBy: [] }]
-      };
+    function roomDocRef(code) {
+      return db.collection('artifacts').doc(APP_ID).collection('public').doc('data').collection('rooms').doc(code);
     }
 
-    function openEditExpense(expenseId) {
-      const exp = expenses.find(e => e.id === expenseId);
-      if (!exp) return;
-      editingExpenseId = exp.id;
-      ocrStatus = { running: false, text: '', progress: 0, error: '' };
-      showRawOcrDrawer = false;
-      addForm = {
-        mode: exp.type,
-        title: exp.title || '',
-        category: exp.category || 'food',
-        date: exp.date || new Date().toISOString().slice(0, 10),
-        payerId: exp.payerId || activeTrip.members[0]?.id,
-        currency: exp.currency || activeTrip.homeCurrency,
-        exchangeRate: exp.exchangeRate ?? 1.0,
-        totalAmount: exp.totalAmount ?? '',
-        participantIds: exp.participantIds ? [...exp.participantIds] : activeTrip.members.map(m => m.id),
-        discountType: exp.discountType || 'percent',
-        discountValue: exp.discountValue ?? 0,
-        taxType: exp.taxType || 'percent',
-        taxValue: exp.taxValue ?? 0,
-        tipType: exp.tipType || 'percent',
-        tipValue: exp.tipValue ?? 0,
-        receiptImage: exp.receiptImage || null,
-        rawOcrText: exp.rawOcrText || '',
-        items: (exp.items && exp.items.length > 0)
-          ? exp.items.map(it => ({ id: it.id, name: it.name, price: it.price, claimedBy: [...(it.claimedBy || [])] }))
-          : [{ id: uid('i'), name: '', price: '', claimedBy: [] }]
-      };
-      activeTab = 'add';
-      renderMain();
-    }
+    async function initFirebase() {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+        await auth.signInAnonymously();
+        firebaseReady = true;
+        setSyncStatus('Live Sync Ready', 'green');
 
-    function openShareModal() {
-      if (!activeTrip) return;
-      const shareUrl = getShareUrl(activeTrip.roomCode);
-      const modal = document.getElementById('share-modal');
-      const body = document.getElementById('share-modal-body');
-
-      body.innerHTML = `
-        <div class="text-center space-y-1.5">
-          <p class="text-xs font-medium text-slate-500">Invite friends to <strong class="text-slate-800">${escapeHtml(activeTrip.name)}</strong></p>
-          <div class="inline-flex items-center gap-3 bg-indigo-50 border border-indigo-100 rounded-2xl px-5 py-3 mt-1">
-            <span class="font-mono text-2xl font-extrabold tracking-widest text-indigo-700">${escapeHtml(activeTrip.roomCode)}</span>
-            <button id="btn-copy-code" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Copy</button>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <label class="text-[11px] font-bold uppercase text-slate-400">Shareable Invite Link</label>
-          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
-            <input id="share-url-input" type="text" readonly value="${escapeHtml(shareUrl)}" class="flex-1 bg-transparent text-xs font-mono text-slate-600 focus:outline-none truncate" />
-            <button id="btn-copy-link" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition shrink-0">Copy Link</button>
-          </div>
-        </div>
-        <p class="text-[11px] text-slate-400 text-center">No sign-up needed — updates sync live to everyone in this room.</p>
-      `;
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      document.getElementById('btn-copy-code').addEventListener('click', () => copyText(activeTrip.roomCode, `Room code ${activeTrip.roomCode} copied!`));
-      document.getElementById('btn-copy-link').addEventListener('click', () => copyText(shareUrl, 'Invite link copied!'));
-    }
-
-    function closeShareModal() {
-      const modal = document.getElementById('share-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openConfirmDelete(expenseId) {
-      const exp = expenses.find(e => e.id === expenseId);
-      if (!exp) return;
-      pendingDeleteExpenseId = expenseId;
-      document.getElementById('confirm-modal-desc').textContent = `Delete "${exp.title}"? This removes it live for everyone in the room.`;
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfirmDelete() {
-      pendingDeleteExpenseId = null;
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openTripModal() {
-      if (!activeTrip) return;
-      const modal = document.getElementById('trip-modal');
-      const body = document.getElementById('trip-modal-body');
-
-      body.innerHTML = `
-        <div class="space-y-2">
-          <label class="text-[11px] font-bold uppercase text-slate-400">Trip Members (${activeTrip.members.length})</label>
-          <div class="space-y-2">
-            ${activeTrip.members.map(m => `
-              <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center" style="background:${m.color}">${escapeHtml(m.name[0])}</span>
-                  <span class="text-sm font-semibold text-slate-800">${escapeHtml(m.name)}</span>
-                </div>
-                ${m.id === currentUserId ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Viewing as</span>` : ''}
-              </div>
-            `).join('')}
-          </div>
-          <div class="flex gap-2 pt-1">
-            <input id="new-member-name" type="text" placeholder="Add friend name..." class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-            <button id="btn-add-member" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Add</button>
-          </div>
-        </div>
-
-        <div class="space-y-2 pt-3 border-t border-slate-100">
-          <button id="btn-switch-room" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Switch / Create Another Trip Room</button>
-        </div>
-      `;
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      document.getElementById('btn-add-member')?.addEventListener('click', async () => {
-        const input = document.getElementById('new-member-name');
-        const name = (input?.value || '').trim();
-        if (!name) return;
-        const color = MEMBER_COLORS[activeTrip.members.length % MEMBER_COLORS.length];
-        const updatedMembers = [...activeTrip.members, { id: uid('m'), name, color }];
-        await updateRoomField({ members: updatedMembers });
-        showToast(`${name} added to ${activeTrip.name}!`);
-        input.value = '';
-        setTimeout(openTripModal, 150);
-      });
-
-      document.getElementById('btn-switch-room')?.addEventListener('click', () => {
-        closeTripModal();
-        leaveRoom();
-      });
-    }
-
-    function closeTripModal() {
-      const modal = document.getElementById('trip-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // =========================================================================
-    // 6. RENDERERS
-    // =========================================================================
-    function getActiveTrip() {
-      return activeTrip || {
-        name: 'SplitTrip',
-        roomCode: activeRoomCode || '------',
-        homeCurrency: 'SGD',
-        members: [],
-        expenses: [],
-        settledTransfers: {}
-      };
-    }
-
-    function renderHeader() {
-      const trip = getActiveTrip();
-      document.getElementById('header-trip-name').textContent = trip.name;
-      document.getElementById('header-room-code').textContent = trip.roomCode;
-      document.getElementById('header-home-currency').textContent = trip.homeCurrency;
-
-      const select = document.getElementById('viewing-as-select');
-      if (trip.members.length > 0 && !trip.members.some(m => m.id === currentUserId)) {
-        currentUserId = trip.members[0]?.id;
-      }
-      select.innerHTML = trip.members.map(m =>
-        `<option value="${m.id}" ${m.id === currentUserId ? 'selected' : ''}>${escapeHtml(m.name)}${m.id === trip.members[0]?.id ? ' (Me)' : ''}</option>`
-      ).join('');
-
-      const activeMember = getMember(trip, currentUserId);
-      document.getElementById('viewing-as-dot').style.backgroundColor = activeMember.color;
-
-      // Hide bottom nav on the landing screen so Join/Create stays clean
-      const bottomNav = document.getElementById('app-nav-bottom');
-      if (bottomNav) {
-        bottomNav.classList.toggle('hidden', activeTab === 'landing');
-      }
-
-      // Update active nav button styles (mobile bottom nav + desktop top nav)
-      document.querySelectorAll('.nav-btn, .desktop-nav-btn').forEach(btn => {
-        const tab = btn.dataset.tab;
-        if (tab === 'add') return;
-        const isActive = (tab === activeTab) || (tab === 'expenses' && activeTab === 'claim');
-        if (btn.classList.contains('desktop-nav-btn')) {
-          btn.classList.toggle('bg-white', isActive);
-          btn.classList.toggle('text-emerald-700', isActive);
-          btn.classList.toggle('shadow-xs', isActive);
-          btn.classList.toggle('text-slate-500', !isActive);
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomFromUrl = (urlParams.get('room') || '').trim().toUpperCase();
+        if (roomFromUrl.length === 6) {
+          await joinRoom(roomFromUrl);
         } else {
-          btn.classList.toggle('text-emerald-600', isActive);
-          btn.classList.toggle('bg-emerald-50', isActive);
-          btn.classList.toggle('text-slate-500', !isActive);
+          render();
         }
-      });
-    }
-
-    function renderMain() {
-      renderHeader();
-      const container = document.getElementById('main-content');
-      if (activeTab === 'landing') container.innerHTML = renderLandingView();
-      else if (activeTab === 'expenses') container.innerHTML = renderExpensesView();
-      else if (activeTab === 'add') container.innerHTML = renderAddExpenseView();
-      else if (activeTab === 'claim') container.innerHTML = renderClaimView();
-      else if (activeTab === 'settle') container.innerHTML = renderSettleView();
-      bindViewEvents();
-    }
-
-    function renderLandingView() {
-      return `
-        <div class="animate-fade py-6 space-y-6">
-          <div class="text-center space-y-2">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-600/20">
-              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">SplitTrip</h1>
-            <p class="text-xs text-slate-500 max-w-[280px] mx-auto">Split group trip receipts & activities in real time. No accounts or passwords needed.</p>
-          </div>
-
-          <!-- Toggle Join / Create -->
-          <div class="grid grid-cols-2 bg-slate-200/70 p-1 rounded-2xl">
-            <button data-landing-mode="join" class="py-2.5 rounded-xl text-xs font-bold transition ${landingMode === 'join' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">Join Room</button>
-            <button data-landing-mode="create" class="py-2.5 rounded-xl text-xs font-bold transition ${landingMode === 'create' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">Create New Trip</button>
-          </div>
-
-          ${landingMode === 'join' ? `
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-4">
-              <div>
-                <label class="text-[11px] font-bold uppercase text-slate-400">6-Character Room Code</label>
-                <input id="join-room-input" type="text" maxlength="6" placeholder="e.g. TKY842" class="w-full mt-1.5 text-center font-mono text-xl font-extrabold tracking-widest uppercase bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-              </div>
-              <button id="btn-join-room" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 hover:brightness-105 transition">
-                Join Trip Room
-              </button>
-              <div class="pt-3 border-t border-slate-100 text-center space-y-2">
-                <p class="text-[11px] text-slate-400">Want to try it right now?</p>
-                <button id="btn-join-sample" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
-                  Open Sample Trip: Tokyo 2026 (TKY842)
-                </button>
-              </div>
-            </div>
-          ` : `
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3.5">
-              <div>
-                <label class="text-[11px] font-bold uppercase text-slate-400">Trip Name</label>
-                <input id="create-trip-name" type="text" placeholder="e.g. Osaka Food Trip" class="w-full mt-1 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-              </div>
-              <div>
-                <label class="text-[11px] font-bold uppercase text-slate-400">Home Currency</label>
-                <select id="create-home-currency" class="w-full mt-1 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none">
-                  ${CURRENCIES.map(c => `<option value="${c}" ${c === 'SGD' ? 'selected' : ''}>${c}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="text-[11px] font-bold uppercase text-slate-400">Friends (comma separated)</label>
-                <input id="create-members" type="text" value="You, Alex, Sam" placeholder="You, Alex, Sam, Maya" class="w-full mt-1 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-              </div>
-              <button id="btn-create-room" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 hover:brightness-105 transition">
-                Create Live Trip Room
-              </button>
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    function renderExpensesView() {
-      const trip = getActiveTrip();
-      const { stats, totalTripHome } = calculateTripBalances(trip, expenses);
-      const meStat = stats.find(s => s.member.id === currentUserId) || { netHome: 0 };
-      const meMember = getMember(trip, currentUserId);
-      const totalUnclaimed = expenses.reduce((sum, exp) => sum + calcExpenseTotals(exp).unclaimedCount, 0);
-
-      const catIcon = cat => {
-        if (cat === 'food') return '🍜';
-        if (cat === 'activity') return '🏎️';
-        if (cat === 'transport') return '🚄';
-        if (cat === 'stay') return '🏨';
-        return '🧾';
-      };
-
-      return `
-        <div class="animate-fade desktop-two-col space-y-4 md:space-y-0">
-          <!-- Left Sidebar (Trip Overview, Stats, Share, Primary CTA) -->
-          <div class="desktop-sticky-sidebar space-y-4">
-            <!-- Summary Hero Card -->
-            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-white rounded-3xl p-5 shadow-lg space-y-4">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Trip Spend</p>
-                  <p class="text-2xl font-extrabold tracking-tight mt-0.5">${fmtMoney(totalTripHome, trip.homeCurrency)}</p>
-                </div>
-                <button id="btn-share-room" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold flex items-center gap-1.5 transition shrink-0">
-                  <span>Share ${escapeHtml(trip.roomCode)}</span>
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between pt-3 border-t border-white/10">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center text-white" style="background:${meMember.color}">${escapeHtml(meMember.name[0])}</span>
-                  <span class="text-xs text-slate-300">${escapeHtml(meMember.name)}'s balance</span>
-                </div>
-                <span class="text-sm font-extrabold ${meStat.netHome >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-                  ${meStat.netHome >= 0 ? '+' : '-'}${fmtMoney(Math.abs(meStat.netHome), trip.homeCurrency)}
-                </span>
-              </div>
-
-              ${totalUnclaimed > 0 ? `
-                <div class="bg-amber-400/15 border border-amber-300/30 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-                  <span class="text-amber-200 font-semibold">Unclaimed items</span>
-                  <span class="font-extrabold text-amber-300 bg-amber-400/20 px-2 py-0.5 rounded-full">${totalUnclaimed}</span>
-                </div>
-              ` : ''}
-            </div>
-
-            <!-- Desktop Primary CTA -->
-            <button id="btn-desktop-add-expense" class="hidden desktop-only-flex w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 hover:brightness-105 active:scale-[0.99] transition items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              <span>Add Expense</span>
-            </button>
-
-            <!-- Friends Strip Card -->
-            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trip Members (${trip.members.length})</span>
-                <button id="btn-manage-friends" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 shrink-0">+ Add Friend</button>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${trip.members.map(m => `
-                  <button data-switch-user="${m.id}" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition shrink-0 ${m.id === currentUserId ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                    <span class="w-2 h-2 rounded-full" style="background:${m.color}"></span>
-                    ${escapeHtml(m.name)}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Main Area: Expenses Grid/List -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between px-1">
-              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Expenses (${expenses.length})</h2>
-              <button data-goto-settle class="text-xs font-bold text-indigo-600 hover:underline">View Settle Up →</button>
-            </div>
-
-            ${expenses.length === 0 ? `
-              <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80">
-                <p class="text-sm font-semibold text-slate-700">No expenses yet</p>
-                <p class="text-xs text-slate-400 mt-1">Tap + Add Expense to split a receipt or activity.</p>
-              </div>
-            ` : `
-              <div class="space-y-2.5 desktop-grid-2 md:space-y-0">
-                ${expenses.map(exp => {
-                  const payer = getMember(trip, exp.payerId);
-                  const calc = calcExpenseTotals(exp);
-                  return `
-                    <button data-open-expense="${exp.id}" class="w-full text-left bg-white hover:bg-slate-50/80 rounded-2xl p-4 border border-slate-200/80 shadow-xs transition flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-xl shrink-0">${catIcon(exp.category)}</div>
-                        <div class="min-w-0">
-                          <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(exp.title)}</p>
-                          <p class="text-[11px] text-slate-500 mt-0.5 truncate">
-                            Paid by <strong class="text-slate-700">${escapeHtml(payer.name)}</strong> • ${exp.type === 'itemized' ? `${(exp.items || []).length} items` : `${(exp.participantIds || []).length}/${trip.members.length} people`}
-                          </p>
-                          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            ${exp.type === 'itemized' && calc.unclaimedCount > 0 ? `
-                              <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
-                                ${calc.unclaimedCount} item${calc.unclaimedCount > 1 ? 's' : ''} unclaimed
-                              </span>
-                            ` : `
-                              <span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
-                                ${exp.type === 'itemized' ? 'All claimed ✓' : 'Quick Split'}
-                              </span>
-                            `}
-                            ${exp.currency !== trip.homeCurrency ? `
-                              <span class="text-[10px] font-mono text-slate-400">1 ${exp.currency} = ${exp.exchangeRate} ${trip.homeCurrency}</span>
-                            ` : ''}
-                          </div>
-                        </div>
-                      </div>
-                      <div class="text-right shrink-0">
-                        <p class="text-sm font-extrabold text-slate-900">${fmtMoney(calc.finalHomeTotal, trip.homeCurrency)}</p>
-                        ${exp.currency !== trip.homeCurrency ? `<p class="text-[11px] font-medium text-slate-400">${fmtMoney(calc.finalOrigTotal, exp.currency)}</p>` : ''}
-                      </div>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderAddExpenseView() {
-      const trip = activeTrip;
-      const f = addForm;
-      const rawSub = f.mode === 'itemized' ? f.items.reduce((s, it) => s + (Number(it.price) || 0), 0) : (Number(f.totalAmount) || 0);
-      const discAmt = f.mode === 'itemized' ? (f.discountType === 'percent' ? rawSub * ((Number(f.discountValue) || 0) / 100) : Math.min(Number(f.discountValue) || 0, rawSub)) : 0;
-      const adjSub = Math.max(0, rawSub - discAmt);
-      const taxAmt = f.mode === 'itemized' ? (f.taxType === 'percent' ? adjSub * ((Number(f.taxValue) || 0) / 100) : (Number(f.taxValue) || 0)) : 0;
-      const tipAmt = f.mode === 'itemized' ? (f.tipType === 'percent' ? adjSub * ((Number(f.tipValue) || 0) / 100) : (Number(f.tipValue) || 0)) : 0;
-      const previewOrig = f.mode === 'itemized' ? (adjSub + taxAmt + tipAmt) : rawSub;
-      const previewHome = previewOrig * (Number(f.exchangeRate) || 1);
-
-      return `
-        <div class="animate-fade space-y-4 max-w-2xl mx-auto">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-extrabold text-slate-900">${editingExpenseId ? 'Edit Expense' : 'Add Expense'}</h2>
-            <button id="btn-cancel-add" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Cancel</button>
-          </div>
-
-          <div class="grid grid-cols-2 bg-slate-200/70 p-1 rounded-2xl">
-            <button data-mode="itemized" class="py-2 rounded-xl text-xs font-bold transition ${f.mode === 'itemized' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">🧾 Itemized Receipt</button>
-            <button data-mode="quick" class="py-2 rounded-xl text-xs font-bold transition ${f.mode === 'quick' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}">⚡ Quick Split</button>
-          </div>
-
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
-            <div>
-              <label class="text-[11px] font-semibold text-slate-500 uppercase">Title</label>
-              <input id="form-title" type="text" value="${escapeHtml(f.title)}" placeholder="${f.mode === 'itemized' ? 'e.g. Izakaya Dinner' : 'e.g. TeamLab Tickets'}" class="w-full mt-1 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 uppercase">Paid By</label>
-                <select id="form-payer" class="w-full mt-1 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none">
-                  ${trip.members.map(m => `<option value="${m.id}" ${m.id === f.payerId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 uppercase">Category</label>
-                <select id="form-category" class="w-full mt-1 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none">
-                  <option value="food" ${f.category === 'food' ? 'selected' : ''}>🍜 Food & Drink</option>
-                  <option value="activity" ${f.category === 'activity' ? 'selected' : ''}>🏎️ Activity</option>
-                  <option value="transport" ${f.category === 'transport' ? 'selected' : ''}>🚄 Transport</option>
-                  <option value="stay" ${f.category === 'stay' ? 'selected' : ''}>🏨 Stay</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 uppercase">Currency</label>
-                <select id="form-currency" class="w-full mt-1 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none">
-                  ${CURRENCIES.map(c => `<option value="${c}" ${c === f.currency ? 'selected' : ''}>${c}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 uppercase">Rate (1 ${f.currency} → ${trip.homeCurrency})</label>
-                <input id="form-rate" type="number" step="any" value="${f.exchangeRate}" class="w-full mt-1 text-xs font-mono font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-              </div>
-            </div>
-          </div>
-
-          ${f.mode === 'quick' ? `
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
-              <div>
-                <label class="text-[11px] font-semibold text-slate-500 uppercase">Total Amount (${f.currency})</label>
-                <input id="form-total" type="number" step="any" value="${f.totalAmount}" placeholder="0.00" class="w-full mt-1 text-lg font-extrabold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-              </div>
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <label class="text-[11px] font-semibold text-slate-500 uppercase">Split Evenly Among (${f.participantIds.length}/${trip.members.length})</label>
-                  <button type="button" id="btn-toggle-all-participants" class="text-[11px] font-bold text-emerald-600">Select All</button>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  ${trip.members.map(m => {
-                    const active = f.participantIds.includes(m.id);
-                    return `
-                      <button type="button" data-toggle-participant="${m.id}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-500 border-slate-200'}">
-                        ${escapeHtml(m.name)} ${active ? '✓' : ''}
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            </div>
-          ` : `
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
-              <div class="flex items-center justify-between">
-                <label class="text-[11px] font-semibold text-slate-500 uppercase">Receipt Photo & OCR</label>
-                <button type="button" id="btn-sim-ocr" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition">✨ Simulate OCR Scan</button>
-              </div>
-              <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-xl p-4 cursor-pointer transition bg-slate-50/50">
-                <input id="receipt-file-input" type="file" accept="image/*" class="hidden" />
-                <svg class="w-6 h-6 text-slate-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span class="text-xs font-semibold text-slate-600">Tap to upload receipt photo</span>
-                <span class="text-[10px] text-slate-400">Runs local OCR in browser — no upload needed</span>
-              </label>
-
-              ${ocrStatus.running ? `
-                <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 space-y-1.5">
-                  <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-700">
-                    <span id="ocr-status-label">${escapeHtml(ocrStatus.text || 'Reading receipt...')}</span>
-                    <span>${ocrStatus.progress}%</span>
-                  </div>
-                  <div class="w-full h-1.5 bg-indigo-200/70 rounded-full overflow-hidden">
-                    <div id="ocr-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-150" style="width: ${ocrStatus.progress}%"></div>
-                  </div>
-                </div>
-              ` : ''}
-
-              ${ocrStatus.error ? `<p class="text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${escapeHtml(ocrStatus.error)}</p>` : ''}
-
-              ${f.receiptImage ? `
-                <div class="relative rounded-xl overflow-hidden border border-slate-200 max-h-40">
-                  <img src="${f.receiptImage}" alt="Receipt preview" class="w-full h-40 object-cover" />
-                  <button type="button" id="btn-remove-img" class="absolute top-2 right-2 bg-slate-900/70 text-white text-[10px] px-2 py-1 rounded-full">Remove</button>
-                </div>
-              ` : ''}
-
-              ${f.rawOcrText ? `
-                <div class="pt-1">
-                  <button type="button" id="btn-toggle-raw-ocr" class="text-[11px] font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 transition-transform ${showRawOcrDrawer ? 'rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                    ${showRawOcrDrawer ? 'Hide Raw OCR Text' : 'Inspect Raw OCR Text'}
-                  </button>
-                  ${showRawOcrDrawer ? `<textarea readonly class="w-full mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[10px] font-mono text-slate-600 h-28 focus:outline-none">${escapeHtml(f.rawOcrText)}</textarea>` : ''}
-                </div>
-              ` : ''}
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-2.5">
-              <div class="flex items-center justify-between">
-                <label class="text-[11px] font-semibold text-slate-500 uppercase">Line Items (${f.items.length})</label>
-                <button type="button" id="btn-add-item-row" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700">+ Add Item</button>
-              </div>
-              <div class="space-y-2">
-                ${f.items.map((it, idx) => `
-                  <div class="flex items-center gap-2">
-                    <input data-item-name="${idx}" type="text" value="${escapeHtml(it.name)}" placeholder="Item name" class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none" />
-                    <input data-item-price="${idx}" type="number" step="any" value="${it.price}" placeholder="0" class="w-24 text-xs font-mono text-right bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none" />
-                    <button type="button" data-remove-item="${idx}" class="p-1.5 text-slate-400 hover:text-rose-500">✕</button>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
-              <label class="text-[11px] font-semibold text-slate-500 uppercase block">Adjustments (Proportional Math)</label>
-              <div class="grid grid-cols-3 gap-2">
-                <div>
-                  <span class="text-[10px] font-semibold text-slate-500">Discount</span>
-                  <div class="flex mt-1">
-                    <input id="form-disc-val" type="number" step="any" value="${f.discountValue}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-l-lg px-2 py-1.5 focus:outline-none" />
-                    <select id="form-disc-type" class="text-[10px] font-bold bg-slate-100 border border-l-0 border-slate-200 rounded-r-lg px-1">
-                      <option value="percent" ${f.discountType === 'percent' ? 'selected' : ''}>%</option>
-                      <option value="fixed" ${f.discountType === 'fixed' ? 'selected' : ''}>$</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <span class="text-[10px] font-semibold text-slate-500">Tax / Svc</span>
-                  <div class="flex mt-1">
-                    <input id="form-tax-val" type="number" step="any" value="${f.taxValue}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-l-lg px-2 py-1.5 focus:outline-none" />
-                    <select id="form-tax-type" class="text-[10px] font-bold bg-slate-100 border border-l-0 border-slate-200 rounded-r-lg px-1">
-                      <option value="percent" ${f.taxType === 'percent' ? 'selected' : ''}>%</option>
-                      <option value="fixed" ${f.taxType === 'fixed' ? 'selected' : ''}>$</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <span class="text-[10px] font-semibold text-slate-500">Tip</span>
-                  <div class="flex mt-1">
-                    <input id="form-tip-val" type="number" step="any" value="${f.tipValue}" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-l-lg px-2 py-1.5 focus:outline-none" />
-                    <select id="form-tip-type" class="text-[10px] font-bold bg-slate-100 border border-l-0 border-slate-200 rounded-r-lg px-1">
-                      <option value="percent" ${f.tipType === 'percent' ? 'selected' : ''}>%</option>
-                      <option value="fixed" ${f.tipType === 'fixed' ? 'selected' : ''}>$</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                <span class="text-slate-500">Estimated Final Total</span>
-                <div class="text-right">
-                  <span class="font-extrabold text-slate-900">${fmtMoney(previewOrig, f.currency)}</span>
-                  ${f.currency !== trip.homeCurrency ? `<span class="text-[11px] text-slate-400 ml-1">≈ ${fmtMoney(previewHome, trip.homeCurrency)}</span>` : ''}
-                </div>
-              </div>
-            </div>
-          `}
-
-          <button id="btn-save-expense" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 hover:brightness-105 active:scale-[0.99] transition">
-            ${editingExpenseId ? 'Update Expense' : 'Save Expense'} (${fmtMoney(previewOrig, f.currency)})
-          </button>
-        </div>
-      `;
-    }
-
-    function renderClaimView() {
-      const trip = activeTrip;
-      const exp = expenses.find(e => e.id === activeExpenseId);
-      if (!exp) { activeTab = 'expenses'; return renderExpensesView(); }
-
-      const payer = getMember(trip, exp.payerId);
-      const calc = calcExpenseTotals(exp);
-      const me = getMember(trip, currentUserId);
-
-      if (exp.type === 'quick') {
-        const shareOrig = exp.participantIds.length ? exp.totalAmount / exp.participantIds.length : 0;
-        return `
-          <div class="animate-fade space-y-4 max-w-2xl mx-auto">
-            <div class="flex items-center justify-between">
-              <button id="btn-back-expenses" class="flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                Back
-              </button>
-              <div class="flex items-center gap-3">
-                <button id="btn-edit-expense" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Edit</button>
-                <button id="btn-delete-expense" class="text-xs font-semibold text-rose-500 hover:text-rose-600">Delete</button>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs space-y-3">
-              <div class="flex items-start justify-between">
-                <div>
-                  <span class="text-[10px] font-bold uppercase bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">Quick Split</span>
-                  <h2 class="text-lg font-extrabold text-slate-900 mt-1">${escapeHtml(exp.title)}</h2>
-                  <p class="text-xs text-slate-500">Paid by <strong>${escapeHtml(payer.name)}</strong> • ${exp.date}</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-lg font-extrabold text-slate-900">${fmtMoney(calc.finalHomeTotal, trip.homeCurrency)}</p>
-                  ${exp.currency !== trip.homeCurrency ? `<p class="text-xs text-slate-400">${fmtMoney(calc.finalOrigTotal, exp.currency)}</p>` : ''}
-                </div>
-              </div>
-              <div class="pt-3 border-t border-slate-100 space-y-2">
-                <p class="text-[11px] font-bold uppercase text-slate-400">Split Among (${(exp.participantIds || []).length}/${trip.members.length})</p>
-                <div class="flex flex-wrap gap-2">
-                  ${trip.members.map(m => {
-                    const active = (exp.participantIds || []).includes(m.id);
-                    return `
-                      <button data-quick-toggle-member="${m.id}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-400 border-slate-200 line-through'}">
-                        ${escapeHtml(m.name)} ${active ? `(${fmtMoney(shareOrig * exp.exchangeRate, trip.homeCurrency)})` : ''}
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
+      } catch (err) {
+        console.warn('Firebase init fallback:', err);
+        firebaseReady = false;
+        setSyncStatus('Offline Demo Mode', 'amber');
+        render();
       }
-      // Itemized receipt claim view
-      return `
-        <div class="animate-fade space-y-4 max-w-3xl mx-auto">
-          <div class="flex items-center justify-between">
-            <button id="btn-back-expenses" class="flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-              Back
-            </button>
-            <div class="flex items-center gap-3">
-              <button id="btn-edit-expense" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Edit</button>
-              <button id="btn-delete-expense" class="text-xs font-semibold text-rose-500 hover:text-rose-600">Delete</button>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-xs space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h2 class="text-base font-extrabold text-slate-900">${escapeHtml(exp.title)}</h2>
-                <p class="text-[11px] text-slate-500">Paid by <strong>${escapeHtml(payer.name)}</strong> • Rate: 1 ${exp.currency} = ${exp.exchangeRate} ${trip.homeCurrency}</p>
-              </div>
-              <div class="text-right shrink-0">
-                <p class="text-base font-extrabold text-slate-900">${fmtMoney(calc.finalHomeTotal, trip.homeCurrency)}</p>
-                <p class="text-[11px] text-slate-400">${fmtMoney(calc.finalOrigTotal, exp.currency)}</p>
-              </div>
-            </div>
-
-            ${exp.receiptImage ? `
-              <div>
-                <button id="btn-toggle-receipt-preview" class="text-[11px] font-bold text-indigo-600">${showReceiptPreview ? 'Hide Receipt Photo' : 'Show Receipt Photo'}</button>
-                ${showReceiptPreview ? `<img src="${exp.receiptImage}" class="w-full max-h-48 object-cover rounded-xl border border-slate-200 mt-1.5" />` : ''}
-              </div>
-            ` : ''}
-
-            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-[11px]">
-              <div><span class="text-slate-400 block">Subtotal</span><strong>${fmtMoney(calc.rawSubtotal, exp.currency)}</strong></div>
-              <div><span class="text-slate-400 block">Discount</span><strong class="text-emerald-600">-${fmtMoney(calc.discountAmt, exp.currency)}</strong></div>
-              <div class="text-right"><span class="text-slate-400 block">Tax + Tip</span><strong>+${fmtMoney(calc.taxAmt + calc.tipAmt, exp.currency)}</strong></div>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between px-1">
-            <p class="text-xs font-bold text-slate-600">Tap <strong class="text-emerald-600">Me (${escapeHtml(me.name)})</strong> or avatars to share</p>
-            ${calc.unclaimedCount > 0 ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${calc.unclaimedCount} unclaimed</span>` : `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">All claimed ✓</span>`}
-          </div>
-
-          <div class="space-y-2.5">
-            ${(exp.items || []).map(it => {
-              const claimed = it.claimedBy || [];
-              const claimedByMe = claimed.includes(currentUserId);
-              const perHead = claimed.length > 0 ? (it.price / claimed.length) : 0;
-              return `
-                <div class="bg-white rounded-2xl p-3.5 border ${claimed.length === 0 ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200/80'} shadow-xs space-y-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(it.name)}</p>
-                      <p class="text-[11px] text-slate-500">
-                        ${fmtMoney(it.price, exp.currency)}
-                        ${claimed.length > 1 ? ` • ${fmtMoney(perHead, exp.currency)} each (${claimed.length}-way)` : ''}
-                      </p>
-                    </div>
-                    <button data-claim-me="${it.id}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition shrink-0 ${claimedByMe ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-                      ${claimedByMe ? 'Claimed ✓' : 'Me'}
-                    </button>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    ${trip.members.map(m => {
-                      const active = claimed.includes(m.id);
-                      return `
-                        <button data-claim-item="${it.id}" data-claim-member="${m.id}" class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold border transition ${active ? 'text-white border-transparent' : 'bg-slate-50 text-slate-500 border-slate-200'}" style="${active ? `background:${m.color}` : ''}">
-                          ${escapeHtml(m.name)}
-                        </button>
-                      `;
-                    }).join('')}
-                    <button data-claim-all="${it.id}" class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-full hover:bg-indigo-100">All</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <div class="bg-slate-900 text-white rounded-3xl p-4 space-y-2.5">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Proportional Breakdown (incl. discount, tax & tip)</p>
-            ${trip.members.map(m => {
-              const orig = calc.perPersonOrig[m.id] || 0;
-              const home = calc.perPersonHome[m.id] || 0;
-              if (orig === 0) return '';
-              return `
-                <div class="flex items-center justify-between text-xs">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full" style="background:${m.color}"></span>
-                    <span class="font-semibold">${escapeHtml(m.name)}</span>
-                  </div>
-                  <div class="text-right">
-                    <span class="font-bold">${fmtMoney(home, trip.homeCurrency)}</span>
-                    ${exp.currency !== trip.homeCurrency ? `<span class="text-[10px] text-slate-400 ml-1">(${fmtMoney(orig, exp.currency)})</span>` : ''}
-                  </div>
-                </div>
-              `;
-            }).join('') || `<p class="text-xs text-slate-400">No items claimed yet.</p>`}
-          </div>
-        </div>
-      `;
     }
 
-    function renderSettleView() {
-      const trip = getActiveTrip();
-      const { stats, totalTripHome, transfers } = calculateTripBalances(trip, expenses);
-
-      return `
-        <div class="animate-fade space-y-4">
-          <div class="flex items-center justify-between">
-            <button id="btn-settle-back" class="flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-slate-900">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-              Back to Expenses
-            </button>
-          </div>
-          <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-5 shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Trip Settlement (${trip.homeCurrency})</p>
-              <p class="text-2xl font-extrabold mt-0.5">${fmtMoney(totalTripHome, trip.homeCurrency)}</p>
-              <p class="text-xs text-emerald-100 mt-1">Minimum ${transfers.length} transfer${transfers.length === 1 ? '' : 's'} needed to settle everyone up.</p>
-            </div>
-            <!-- Export for Group Chat -->
-            <button id="btn-copy-summary" class="py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-900 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2 shrink-0">
-              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-              </svg>
-              Copy Summary for Chat
-            </button>
-          </div>
-
-          <div class="space-y-4 desktop-grid-2 md:space-y-0">
-            <!-- Net Balances -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Net Balances</h3>
-              <div class="space-y-2.5">
-                ${stats.map(s => `
-                  <div class="flex items-center justify-between text-xs">
-                    <div class="flex items-center gap-2.5">
-                      <span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center" style="background:${s.member.color}">${escapeHtml(s.member.name[0])}</span>
-                      <div>
-                        <p class="font-bold text-slate-900">${escapeHtml(s.member.name)}</p>
-                        <p class="text-[10px] text-slate-400">Paid ${fmtMoney(s.paidHome, trip.homeCurrency)} • Share ${fmtMoney(s.owedHome, trip.homeCurrency)}</p>
-                      </div>
-                    </div>
-                    <span class="font-extrabold text-sm ${s.netHome >= -0.005 ? 'text-emerald-600' : 'text-rose-600'}">
-                      ${s.netHome >= 0 ? '+' : '-'}${fmtMoney(Math.abs(s.netHome), trip.homeCurrency)}
-                    </span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- Transfer Plan -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Who Pays Whom</h3>
-              ${transfers.length === 0 ? `
-                <p class="text-xs text-slate-500 text-center py-3">Everyone is all settled up! 🎉</p>
-              ` : transfers.map(t => {
-                const settled = !!(trip.settledTransfers || {})[t.key];
-                return `
-                  <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${settled ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200/80'}">
-                    <div class="min-w-0">
-                      <p class="text-xs font-bold ${settled ? 'text-emerald-800 line-through' : 'text-slate-900'}">
-                        ${escapeHtml(t.fromName)} <span class="text-slate-400 font-normal">pays</span> ${escapeHtml(t.toName)}
-                      </p>
-                      <p class="text-sm font-extrabold ${settled ? 'text-emerald-700' : 'text-indigo-600'}">${fmtMoney(t.amount, trip.homeCurrency)}</p>
-                    </div>
-                    <button data-toggle-settled="${t.key}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition shrink-0 ${settled ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'}">
-                      ${settled ? 'Settled ✓' : 'Mark Settled'}
-                    </button>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 7. EVENT BINDING
-    // =========================================================================
-    function bindViewEvents() {
-      // Landing View
-      document.querySelectorAll('[data-landing-mode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          landingMode = btn.dataset.landingMode;
-          renderMain();
-        });
-      });
-      document.getElementById('btn-join-room')?.addEventListener('click', () => {
-        const code = document.getElementById('join-room-input')?.value || '';
-        joinRoom(code);
-      });
-      document.getElementById('btn-join-sample')?.addEventListener('click', () => {
-        joinRoom(SAMPLE_ROOM_CODE);
-      });
-      document.getElementById('btn-create-room')?.addEventListener('click', () => {
-        const name = document.getElementById('create-trip-name')?.value || 'New Trip';
-        const homeCurrency = document.getElementById('create-home-currency')?.value || 'SGD';
-        const rawMembers = document.getElementById('create-members')?.value || 'You, Alex, Sam';
-        const memberNames = rawMembers.split(',').map(s => s.trim()).filter(Boolean);
-        if (memberNames.length === 0) {
-          showToast('Add at least one friend name');
-          return;
-        }
-        createNewRoom(name, homeCurrency, memberNames);
-      });
-
-      // Expenses View
-      document.getElementById('btn-share-room')?.addEventListener('click', openShareModal);
-      document.getElementById('btn-manage-friends')?.addEventListener('click', openTripModal);
-      document.getElementById('btn-desktop-add-expense')?.addEventListener('click', () => {
-        editingExpenseId = null;
-        ocrStatus = { running: false, text: '', progress: 0, error: '' };
-        showRawOcrDrawer = false;
-        addForm = createEmptyAddForm();
-        activeTab = 'add';
-        renderMain();
-      });
-      document.querySelector('[data-goto-settle]')?.addEventListener('click', () => { activeTab = 'settle'; renderMain(); });
-      document.querySelectorAll('[data-switch-user]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentUserId = btn.dataset.switchUser;
-          saveViewingAs(activeRoomCode, currentUserId);
-          renderMain();
-        });
-      });
-      document.querySelectorAll('[data-open-expense]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeExpenseId = btn.dataset.openExpense;
-          activeTab = 'claim';
-          renderMain();
-        });
-      });
-
-      // Add / Edit Expense View
-      document.getElementById('btn-cancel-add')?.addEventListener('click', () => {
-        const wasEditing = editingExpenseId;
-        editingExpenseId = null;
-        if (wasEditing) { activeExpenseId = wasEditing; activeTab = 'claim'; }
-        else { activeTab = 'expenses'; }
-        renderMain();
-      });
-
-      document.querySelectorAll('[data-mode]').forEach(btn => {
-        btn.addEventListener('click', () => { addForm.mode = btn.dataset.mode; renderMain(); });
-      });
-
-      document.getElementById('form-title')?.addEventListener('input', e => addForm.title = e.target.value);
-      document.getElementById('form-payer')?.addEventListener('change', e => addForm.payerId = e.target.value);
-      document.getElementById('form-category')?.addEventListener('change', e => addForm.category = e.target.value);
-      document.getElementById('form-currency')?.addEventListener('change', e => {
-        addForm.currency = e.target.value;
-        if (e.target.value === activeTrip.homeCurrency) addForm.exchangeRate = 1.0;
-        else if (e.target.value === 'JPY') addForm.exchangeRate = 0.0088;
-        else if (e.target.value === 'USD') addForm.exchangeRate = 1.34;
-        else if (e.target.value === 'EUR') addForm.exchangeRate = 1.45;
-        renderMain();
-      });
-      document.getElementById('form-rate')?.addEventListener('input', e => addForm.exchangeRate = Number(e.target.value) || 0);
-      document.getElementById('form-total')?.addEventListener('input', e => addForm.totalAmount = e.target.value);
-
-      document.getElementById('btn-toggle-all-participants')?.addEventListener('click', () => {
-        addForm.participantIds = activeTrip.members.map(m => m.id);
-        renderMain();
-      });
-      document.querySelectorAll('[data-toggle-participant]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.toggleParticipant;
-          if (addForm.participantIds.includes(id)) addForm.participantIds = addForm.participantIds.filter(x => x !== id);
-          else addForm.participantIds.push(id);
-          renderMain();
-        });
-      });
-
-      document.getElementById('btn-sim-ocr')?.addEventListener('click', () => {
-        if (!addForm.title) addForm.title = 'Shinjuku Izakaya Dinner';
-        addForm.currency = 'JPY';
-        addForm.exchangeRate = 0.0088;
-        addForm.items = [
-          { id: uid('i'), name: 'Yakitori Platter', price: 1480, claimedBy: [] },
-          { id: uid('i'), name: 'Salmon Sashimi', price: 1200, claimedBy: [] },
-          { id: uid('i'), name: 'Wagyu Skewers (2pc)', price: 1650, claimedBy: [] },
-          { id: uid('i'), name: 'Edamame', price: 480, claimedBy: [] },
-          { id: uid('i'), name: 'Yuzu Highball', price: 680, claimedBy: [] }
+    async function seedSampleRoomIfMissing(code) {
+      if (!firebaseReady || code !== 'TKY842') return;
+      const ref = roomDocRef(code);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        const members = [
+          { id: 'm1', name: 'Alex', color: MEMBER_COLORS[0] },
+          { id: 'm2', name: 'Jamie', color: MEMBER_COLORS[1] },
+          { id: 'm3', name: 'Sam', color: MEMBER_COLORS[2] },
+          { id: 'm4', name: 'Maya', color: MEMBER_COLORS[3] },
         ];
-        addForm.rawOcrText = 'SHINJUKU IZAKAYA\nYakitori Platter     1,480\nSalmon Sashimi       1,200\nWagyu Skewers (2pc)  1,650\nEdamame                480\nYuzu Highball          680\nTAX 10%                549\nTOTAL                6,039';
-        showToast('Simulated OCR extracted 5 items!');
-        renderMain();
-      });
-
-      document.getElementById('receipt-file-input')?.addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async ev => {
-          const compressed = await compressReceiptImage(ev.target.result);
-          addForm.receiptImage = compressed;
-          showToast('Receipt compressed & attached — starting OCR...');
-          runRealOcr(compressed);
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById('btn-toggle-raw-ocr')?.addEventListener('click', () => { showRawOcrDrawer = !showRawOcrDrawer; renderMain(); });
-      document.getElementById('btn-remove-img')?.addEventListener('click', () => {
-        addForm.receiptImage = null;
-        addForm.rawOcrText = '';
-        showRawOcrDrawer = false;
-        renderMain();
-      });
-
-      document.getElementById('btn-add-item-row')?.addEventListener('click', () => {
-        addForm.items.push({ id: uid('i'), name: '', price: '', claimedBy: [] });
-        renderMain();
-      });
-      document.querySelectorAll('[data-item-name]').forEach(inp => {
-        inp.addEventListener('input', e => addForm.items[Number(e.target.dataset.itemName)].name = e.target.value);
-      });
-      document.querySelectorAll('[data-item-price]').forEach(inp => {
-        inp.addEventListener('input', e => addForm.items[Number(e.target.dataset.itemPrice)].price = e.target.value);
-      });
-      document.querySelectorAll('[data-remove-item]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          addForm.items.splice(Number(btn.dataset.removeItem), 1);
-          if (addForm.items.length === 0) addForm.items.push({ id: uid('i'), name: '', price: '', claimedBy: [] });
-          renderMain();
+        await ref.set({
+          name: 'Tokyo 2026',
+          roomCode: code,
+          homeCurrency: 'SGD',
+          members,
+          createdAt: Date.now(),
         });
-      });
-
-      ['disc', 'tax', 'tip'].forEach(k => {
-        const mapKey = k === 'disc' ? 'discount' : k;
-        document.getElementById(`form-${k}-val`)?.addEventListener('input', e => addForm[`${mapKey}Value`] = Number(e.target.value) || 0);
-        document.getElementById(`form-${k}-type`)?.addEventListener('change', e => { addForm[`${mapKey}Type`] = e.target.value; renderMain(); });
-      });
-
-      document.getElementById('btn-save-expense')?.addEventListener('click', async () => {
-        const existing = editingExpenseId ? expenses.find(e => e.id === editingExpenseId) : null;
-        const title = addForm.title.trim() || (addForm.mode === 'itemized' ? 'Untitled Receipt' : 'Quick Split');
-        const newExp = {
-          id: editingExpenseId || uid('exp'),
-          title,
-          category: addForm.category,
-          date: addForm.date,
-          type: addForm.mode,
-          payerId: addForm.payerId,
-          currency: addForm.currency,
-          exchangeRate: Number(addForm.exchangeRate) || 1,
-          createdAt: existing?.createdAt || Date.now()
-        };
-        if (addForm.mode === 'quick') {
-          newExp.totalAmount = Number(addForm.totalAmount) || 0;
-          newExp.participantIds = [...addForm.participantIds];
-        } else {
-          newExp.discountType = addForm.discountType;
-          newExp.discountValue = Number(addForm.discountValue) || 0;
-          newExp.taxType = addForm.taxType;
-          newExp.taxValue = Number(addForm.taxValue) || 0;
-          newExp.tipType = addForm.tipType;
-          newExp.tipValue = Number(addForm.tipValue) || 0;
-          newExp.receiptImage = addForm.receiptImage || null;
-          newExp.rawOcrText = addForm.rawOcrText || '';
-          newExp.items = addForm.items.filter(it => it.name.trim() || Number(it.price) > 0).map(it => ({
-            id: it.id || uid('i'),
-            name: it.name.trim() || 'Item',
-            price: Number(it.price) || 0,
-            claimedBy: it.claimedBy || []
-          }));
-        }
-        const wasEditing = !!editingExpenseId;
-        editingExpenseId = null;
-        await saveExpenseToCloud(newExp);
-        showToast(wasEditing ? 'Expense updated!' : 'Expense saved & synced!');
-        if (newExp.type === 'itemized') { activeExpenseId = newExp.id; activeTab = 'claim'; }
-        else { activeTab = 'expenses'; }
-        renderMain();
-      });
-
-      // Claim View
-      document.getElementById('btn-back-expenses')?.addEventListener('click', () => { activeTab = 'expenses'; renderMain(); });
-      document.getElementById('btn-edit-expense')?.addEventListener('click', () => openEditExpense(activeExpenseId));
-      document.getElementById('btn-delete-expense')?.addEventListener('click', () => openConfirmDelete(activeExpenseId));
-      document.getElementById('btn-toggle-receipt-preview')?.addEventListener('click', () => { showReceiptPreview = !showReceiptPreview; renderMain(); });
-
-      document.querySelectorAll('[data-quick-toggle-member]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const exp = expenses.find(e => e.id === activeExpenseId);
-          if (!exp) return;
-          const mid = btn.dataset.quickToggleMember;
-          const next = (exp.participantIds || []).includes(mid)
-            ? exp.participantIds.filter(x => x !== mid)
-            : [...(exp.participantIds || []), mid];
-          await updateDoc(expenseDocRef(activeRoomCode, exp.id), { participantIds: next });
+        await ref.collection('expenses').doc('exp1').set({
+          title: 'Ichiran Ramen Dinner',
+          category: 'Food',
+          currency: 'JPY',
+          exchangeRate: 0.0089,
+          paidBy: 'm1',
+          date: '2026-04-12',
+          items: [
+            { id: 'i1', name: 'Classic Tonkotsu Ramen x4', amount: 4400, claimedBy: ['m1', 'm2', 'm3', 'm4'] },
+            { id: 'i2', name: 'Extra Egg & Pork', amount: 960, claimedBy: ['m1', 'm3'] },
+            { id: 'i3', name: 'Matcha Almond Pudding', amount: 780, claimedBy: ['m2', 'm4'] },
+          ],
+          createdAt: Date.now() - 3600000,
         });
-      });
-
-      document.querySelectorAll('[data-claim-me]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const exp = expenses.find(e => e.id === activeExpenseId);
-          if (!exp) return;
-          const items = (exp.items || []).map(it => {
-            if (it.id !== btn.dataset.claimMe) return it;
-            const c = it.claimedBy || [];
-            return { ...it, claimedBy: c.includes(currentUserId) ? c.filter(x => x !== currentUserId) : [...c, currentUserId] };
-          });
-          await updateDoc(expenseDocRef(activeRoomCode, exp.id), { items });
+        await ref.collection('expenses').doc('exp2').set({
+          title: 'Shibuya Sky Tickets',
+          category: 'Activity',
+          currency: 'JPY',
+          exchangeRate: 0.0089,
+          paidBy: 'm2',
+          date: '2026-04-13',
+          items: [
+            { id: 'i4', name: 'Admission Tickets x4', amount: 10000, claimedBy: ['m1', 'm2', 'm3', 'm4'] },
+          ],
+          createdAt: Date.now() - 1800000,
         });
-      });
-
-      document.querySelectorAll('[data-claim-item]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const exp = expenses.find(e => e.id === activeExpenseId);
-          if (!exp) return;
-          const mid = btn.dataset.claimMember;
-          const items = (exp.items || []).map(it => {
-            if (it.id !== btn.dataset.claimItem) return it;
-            const c = it.claimedBy || [];
-            return { ...it, claimedBy: c.includes(mid) ? c.filter(x => x !== mid) : [...c, mid] };
-          });
-          await updateDoc(expenseDocRef(activeRoomCode, exp.id), { items });
-        });
-      });
-
-      document.querySelectorAll('[data-claim-all]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const exp = expenses.find(e => e.id === activeExpenseId);
-          if (!exp) return;
-          const items = (exp.items || []).map(it => {
-            if (it.id !== btn.dataset.claimAll) return it;
-            const c = it.claimedBy || [];
-            return { ...it, claimedBy: c.length === activeTrip.members.length ? [] : activeTrip.members.map(m => m.id) };
-          });
-          await updateDoc(expenseDocRef(activeRoomCode, exp.id), { items });
-        });
-      });
-
-      // Settle Up View
-      document.getElementById('btn-settle-back')?.addEventListener('click', () => { activeTab = 'expenses'; renderMain(); });
-      document.querySelectorAll('[data-toggle-settled]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const key = btn.dataset.toggleSettled;
-          const nextMap = { ...(activeTrip.settledTransfers || {}) };
-          nextMap[key] = !nextMap[key];
-          await updateRoomField({ settledTransfers: nextMap });
-        });
-      });
-
-      document.getElementById('btn-copy-summary')?.addEventListener('click', () => {
-        copyText(generateSettlementSummary(activeTrip, expenses), 'Settlement summary copied for chat!');
-      });
+      }
     }
 
-    // Global Listeners
-    document.getElementById('viewing-as-select').addEventListener('change', e => {
-      currentUserId = e.target.value;
-      if (activeRoomCode) saveViewingAs(activeRoomCode, currentUserId);
-      renderMain();
-    });
-
-    document.getElementById('btn-open-trip-modal').addEventListener('click', openTripModal);
-    document.getElementById('btn-close-trip-modal').addEventListener('click', closeTripModal);
-    document.getElementById('trip-modal').addEventListener('click', e => { if (e.target.id === 'trip-modal') closeTripModal(); });
-
-    document.getElementById('header-room-code').addEventListener('click', e => { e.stopPropagation(); openShareModal(); });
-    document.getElementById('btn-close-share-modal').addEventListener('click', closeShareModal);
-    document.getElementById('share-modal').addEventListener('click', e => { if (e.target.id === 'share-modal') closeShareModal(); });
-
-    document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmDelete);
-    document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
-      if (pendingDeleteExpenseId) {
-        const idToDelete = pendingDeleteExpenseId;
-        closeConfirmDelete();
-        await deleteExpenseFromCloud(idToDelete);
-        activeExpenseId = null;
-        activeTab = 'expenses';
-        renderMain();
+    async function joinRoom(code) {
+      code = (code || '').trim().toUpperCase();
+      if (!code || code.length < 4) {
+        showToast('Enter a valid 6-character room code', 'error');
+        return;
       }
-    });
-    document.getElementById('confirm-modal').addEventListener('click', e => {
-      if (e.target.id === 'confirm-modal') closeConfirmDelete();
-    });
 
-    document.querySelectorAll('.nav-btn, .desktop-nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        if (!activeTrip && tab !== 'landing') {
-          showToast('Join or create a trip room first');
-          return;
-        }
-        if (tab === 'add') {
-          editingExpenseId = null;
-          ocrStatus = { running: false, text: '', progress: 0, error: '' };
-          showRawOcrDrawer = false;
-          addForm = createEmptyAddForm();
-        }
-        activeTab = tab;
-        renderMain();
-      });
-    });
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      if (unsubscribeExpenses) { unsubscribeExpenses(); unsubscribeExpenses = null; }
 
-    // =========================================================================
-    // 8. BOOTSTRAP & AUTH
-    // =========================================================================
-    async function initApp() {
-      if (!firebaseConfig) {
-        setSyncStatus('offline');
-        document.getElementById('main-content').innerHTML = `
-          <div class="bg-white rounded-3xl p-6 border border-rose-200 text-center space-y-2 mt-10">
-            <h2 class="text-sm font-bold text-rose-700">Live Database Not Configured</h2>
-            <p class="text-xs text-slate-500">This preview environment did not supply a database configuration.</p>
-          </div>`;
+      if (!firebaseReady) {
+        activeRoomCode = code;
+        activeTrip = {
+          name: code === 'TKY842' ? 'Tokyo 2026' : `Room ${code}`,
+          roomCode: code,
+          homeCurrency: 'SGD',
+          members: [
+            { id: 'm1', name: 'Alex', color: MEMBER_COLORS[0] },
+            { id: 'm2', name: 'Jamie', color: MEMBER_COLORS[1] },
+            { id: 'm3', name: 'Sam', color: MEMBER_COLORS[2] },
+          ],
+        };
+        expenses = [
+          {
+            id: 'demo1',
+            title: 'Weekend Brunch',
+            category: 'Food',
+            currency: 'SGD',
+            exchangeRate: 1,
+            paidBy: 'm1',
+            date: new Date().toISOString().slice(0, 10),
+            items: [
+              { id: 'di1', name: 'Eggs Benedict & Coffee', amount: 54, claimedBy: ['m1', 'm2', 'm3'] },
+              { id: 'di2', name: 'Truffle Fries', amount: 16, claimedBy: ['m1', 'm2'] },
+            ],
+            createdAt: Date.now(),
+          },
+        ];
+        currentUserId = activeTrip.members[0].id;
+        activeTab = 'expenses';
+        render();
+        showToast(`Opened ${activeTrip.name} (offline demo)`, 'info');
         return;
       }
 
       try {
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        setSyncStatus('Joining…', 'amber');
+        await seedSampleRoomIfMissing(code);
+        const ref = roomDocRef(code);
+        const snap = await ref.get();
+        if (!snap.exists) {
+          setSyncStatus('Live Sync Ready', 'green');
+          showToast(`Room ${code} not found`, 'error');
+          return;
         }
 
-        currentUser = auth.currentUser;
-        await seedSampleRoomIfMissing();
+        activeRoomCode = code;
+        window.history.replaceState({}, '', `?room=${encodeURIComponent(code)}`);
 
-        // Check URL for ?room=XXXXXX to auto-join
-        let roomParam = null;
-        try {
-          const url = new URL(window.location.href);
-          roomParam = url.searchParams.get('room');
-        } catch (e) {}
+        unsubscribeRoom = ref.onSnapshot(doc => {
+          if (!doc.exists) return;
+          activeTrip = doc.data();
+          if (!currentUserId || !activeTrip.members.some(m => m.id === currentUserId)) {
+            currentUserId = activeTrip.members[0]?.id || null;
+          }
+          setSyncStatus('Synced Live', 'green');
+          render();
+        });
 
-        if (roomParam) {
-          const joined = await joinRoom(roomParam, { silentIfMissing: false });
-          if (!joined) { activeTab = 'landing'; renderMain(); }
-        } else {
-          activeTab = 'landing';
-          renderMain();
-        }
+        unsubscribeExpenses = ref.collection('expenses').orderBy('createdAt', 'desc').onSnapshot(col => {
+          expenses = col.docs.map(d => ({ id: d.id, ...d.data() }));
+          render();
+        });
+
+        activeTab = 'expenses';
+        render();
       } catch (err) {
-        console.error('Initialization failed:', err);
-        setSyncStatus('offline');
-        activeTab = 'landing';
-        renderMain();
+        console.error(err);
+        setSyncStatus('Sync Error', 'red');
+        showToast('Could not join room', 'error');
       }
     }
 
-    initApp();
+    async function createNewRoom(name, homeCurrency, memberNames) {
+      const code = generateRoomCode();
+      const members = memberNames.map((n, idx) => ({
+        id: generateId(),
+        name: n.trim(),
+        color: MEMBER_COLORS[idx % MEMBER_COLORS.length],
+      }));
+      const tripData = { name: name.trim(), roomCode: code, homeCurrency, members, createdAt: Date.now() };
+
+      if (!firebaseReady) {
+        activeRoomCode = code;
+        activeTrip = tripData;
+        expenses = [];
+        currentUserId = members[0]?.id || null;
+        activeTab = 'expenses';
+        render();
+        showToast(`Created ${name} (demo mode)`, 'success');
+        return;
+      }
+
+      try {
+        await roomDocRef(code).set(tripData);
+        await joinRoom(code);
+        showToast(`Room ${code} created!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to create room', 'error');
+      }
+    }
+
+    function leaveRoom() {
+      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+      if (unsubscribeExpenses) { unsubscribeExpenses(); unsubscribeExpenses = null; }
+      activeRoomCode = null;
+      activeTrip = null;
+      expenses = [];
+      currentUserId = null;
+      activeTab = 'landing';
+      window.history.replaceState({}, '', window.location.pathname);
+      render();
+    }
+
+    async function saveExpenseToCloud(exp) {
+      const isNew = !exp.id;
+      const id = exp.id || generateId();
+      const payload = { ...exp, id, createdAt: exp.createdAt || Date.now() };
+
+      if (!firebaseReady || !activeRoomCode) {
+        const idx = expenses.findIndex(e => e.id === id);
+        if (idx >= 0) expenses[idx] = payload;
+        else expenses.unshift(payload);
+        render();
+        showToast(isNew ? 'Expense added' : 'Expense updated', 'success');
+        return;
+      }
+
+      try {
+        await roomDocRef(activeRoomCode).collection('expenses').doc(id).set(payload);
+        showToast(isNew ? 'Expense saved & synced' : 'Expense updated', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to save expense', 'error');
+      }
+    }
+
+    async function deleteExpenseFromCloud(id) {
+      if (!firebaseReady || !activeRoomCode) {
+        expenses = expenses.filter(e => e.id !== id);
+        render();
+        showToast('Expense deleted', 'info');
+        return;
+      }
+      try {
+        await roomDocRef(activeRoomCode).collection('expenses').doc(id).delete();
+        showToast('Expense deleted', 'info');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to delete expense', 'error');
+      }
+    }
+
+    async function toggleClaim(expId, itemId) {
+      if (!currentUserId) {
+        showToast('Select who you are first', 'error');
+        return;
+      }
+      const exp = expenses.find(e => e.id === expId);
+      if (!exp) return;
+      const updatedItems = (exp.items || []).map(it => {
+        if (it.id !== itemId) return it;
+        const list = Array.isArray(it.claimedBy) ? [...it.claimedBy] : [];
+        const idx = list.indexOf(currentUserId);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(currentUserId);
+        return { ...it, claimedBy: list };
+      });
+      await saveExpenseToCloud({ ...exp, items: updatedItems });
+    }
+
+    // =========================================================================
+    // 6. Modals
+    // =========================================================================
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = html;
+      root.classList.remove('hidden');
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function openShareModal() {
+      const trip = getActiveTrip();
+      const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(trip.roomCode)}`;
+      openModal(`
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-brand">Share Room</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">✕</button>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Anyone with this code or link can join <strong>${escapeHtml(trip.name)}</strong> and claim their items live.</p>
+          <div class="bg-brand-sage-soft border border-brand-sage/30 rounded-2xl p-4 text-center mb-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-brand-sage mb-1">Room Code</div>
+            <div class="text-3xl font-mono font-extrabold tracking-widest text-brand">${escapeHtml(trip.roomCode)}</div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-copy-link" class="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-light text-white text-sm font-semibold transition">Copy Invite Link</button>
+            <button id="btn-copy-code" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Copy Code</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('btn-copy-link').onclick = async () => {
+        const ok = await copyText(url);
+        showToast(ok ? 'Invite link copied!' : 'Could not copy link', ok ? 'success' : 'error');
+      };
+      document.getElementById('btn-copy-code').onclick = async () => {
+        const ok = await copyText(trip.roomCode);
+        showToast(ok ? 'Room code copied!' : 'Could not copy code', ok ? 'success' : 'error');
+      };
+    }
+
+    function openTripModal() {
+      if (!activeRoomCode) return;
+      const trip = getActiveTrip();
+      openModal(`
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-extrabold text-brand">Room Settings</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">✕</button>
+          </div>
+          <div class="space-y-3 mb-5">
+            <div class="p-3.5 rounded-2xl bg-brand-sage-soft border border-brand-sage/20">
+              <div class="text-xs font-semibold text-brand-sage">Active Room</div>
+              <div class="text-base font-extrabold text-brand">${escapeHtml(trip.name)}</div>
+              <div class="text-xs font-mono text-brand font-semibold mt-0.5">Code: ${escapeHtml(trip.roomCode)} · Base: ${escapeHtml(trip.homeCurrency)}</div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-500 mb-2">Members (${trip.members.length})</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${trip.members.map(m => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${m.color}">${escapeHtml(m.name)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button onclick="closeModal(); openShareModal();" class="w-full py-3 rounded-xl bg-brand hover:bg-brand-light text-white text-sm font-semibold">Share Room Link</button>
+            <button onclick="closeModal(); leaveRoom();" class="w-full py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-semibold">Leave / Switch Room</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openExpenseModal(existingExp = null) {
+      if (!activeRoomCode) {
+        showToast('Join or create a room first', 'error');
+        return;
+      }
+      const trip = getActiveTrip();
+      const exp = existingExp || {
+        title: '',
+        category: 'Food',
+        currency: trip.homeCurrency || 'SGD',
+        exchangeRate: 1,
+        paidBy: currentUserId || trip.members[0]?.id,
+        date: new Date().toISOString().slice(0, 10),
+        items: [{ id: generateId(), name: '', amount: '', claimedBy: trip.members.map(m => m.id) }],
+        receiptImage: null,
+      };
+
+      let modalItems = JSON.parse(JSON.stringify(exp.items));
+      let modalReceipt = exp.receiptImage || null;
+
+      const renderForm = () => {
+        openModal(`
+          <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-extrabold text-brand">${existingExp ? 'Edit Expense' : 'Add Expense'}</h3>
+              <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Title</label>
+                <input id="exp-title" type="text" value="${escapeHtml(exp.title)}" placeholder="e.g. Dinner at Lau Pa Sat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-sage text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Paid By</label>
+                <select id="exp-paidby" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-sage text-sm bg-white">
+                  ${trip.members.map(m => `<option value="${m.id}" ${m.id === exp.paidBy ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
+                  <select id="exp-currency" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-sage text-sm bg-white">
+                    ${CURRENCIES.map(c => `<option value="${c.code}" ${c.code === exp.currency ? 'selected' : ''}>${c.code}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Rate to ${escapeHtml(trip.homeCurrency)}</label>
+                  <input id="exp-rate" type="number" step="0.0001" value="${exp.exchangeRate}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-sage text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Line Items -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-600">Items</label>
+                <button id="btn-add-item-row" type="button" class="text-xs font-semibold text-brand-sage hover:text-brand">+ Add Item</button>
+              </div>
+              <div id="modal-items-list" class="space-y-2">
+                ${modalItems.map((it, i) => `
+                  <div class="flex items-center gap-2">
+                    <input data-idx="${i}" data-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Item name" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                    <input data-idx="${i}" data-field="amount" type="number" step="0.01" value="${it.amount}" placeholder="0.00" class="w-24 sm:w-28 px-3 py-2 rounded-xl border border-slate-200 text-sm text-right" />
+                    ${modalItems.length > 1 ? `<button data-remove="${i}" type="button" class="p-2 text-slate-400 hover:text-rose-500">✕</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Receipt Photo Upload (Auto-compressed) -->
+            <div class="mb-5">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Receipt Photo (Optional, auto-compressed)</label>
+              <input id="exp-receipt-file" type="file" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-sage-soft file:text-brand hover:file:bg-slate-200" />
+              ${modalReceipt ? `<img src="${modalReceipt}" alt="Receipt" class="mt-2 h-24 rounded-xl border border-slate-200 object-cover" />` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              ${existingExp ? `<button id="btn-delete-exp" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">Delete</button>` : '<div></div>'}
+              <div class="flex gap-2">
+                <button onclick="closeModal()" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+                <button id="btn-save-exp" type="button" class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-light text-white text-xs font-semibold shadow-sm shadow-brand/20">Save Expense</button>
+              </div>
+            </div>
+          </div>
+        `);
+
+        document.getElementById('exp-currency').onchange = (e) => {
+          const sel = CURRENCIES.find(c => c.code === e.target.value);
+          const home = CURRENCIES.find(c => c.code === trip.homeCurrency) || { rateToSGD: 1 };
+          if (sel) {
+            exp.currency = sel.code;
+            exp.exchangeRate = Number((sel.rateToSGD / home.rateToSGD).toFixed(4));
+            document.getElementById('exp-rate').value = exp.exchangeRate;
+          }
+        };
+
+        document.querySelectorAll('#modal-items-list input').forEach(inp => {
+          inp.oninput = (e) => {
+            const idx = Number(e.target.dataset.idx);
+            const field = e.target.dataset.field;
+            modalItems[idx][field] = e.target.value;
+          };
+        });
+        document.querySelectorAll('[data-remove]').forEach(btn => {
+          btn.onclick = (e) => {
+            exp.title = document.getElementById('exp-title').value;
+            exp.paidBy = document.getElementById('exp-paidby').value;
+            exp.currency = document.getElementById('exp-currency').value;
+            exp.exchangeRate = Number(document.getElementById('exp-rate').value) || 1;
+            modalItems.splice(Number(e.target.dataset.remove), 1);
+            renderForm();
+          };
+        });
+        document.getElementById('btn-add-item-row').onclick = () => {
+          exp.title = document.getElementById('exp-title').value;
+          exp.paidBy = document.getElementById('exp-paidby').value;
+          exp.currency = document.getElementById('exp-currency').value;
+          exp.exchangeRate = Number(document.getElementById('exp-rate').value) || 1;
+          modalItems.push({ id: generateId(), name: '', amount: '', claimedBy: trip.members.map(m => m.id) });
+          renderForm();
+        };
+
+        document.getElementById('exp-receipt-file').onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            modalReceipt = await compressImageFile(file);
+            exp.title = document.getElementById('exp-title').value;
+            renderForm();
+            showToast('Receipt compressed & attached', 'success');
+          } catch (_) {
+            showToast('Could not read image', 'error');
+          }
+        };
+
+        if (existingExp) {
+          document.getElementById('btn-delete-exp').onclick = async () => {
+            await deleteExpenseFromCloud(existingExp.id);
+            closeModal();
+          };
+        }
+
+        document.getElementById('btn-save-exp').onclick = async () => {
+          const title = document.getElementById('exp-title').value.trim();
+          const paidBy = document.getElementById('exp-paidby').value;
+          const currency = document.getElementById('exp-currency').value;
+          const exchangeRate = Number(document.getElementById('exp-rate').value) || 1;
+          const cleanItems = modalItems
+            .map(it => ({ ...it, name: (it.name || '').trim(), amount: Number(it.amount) || 0 }))
+            .filter(it => it.name && it.amount > 0);
+
+          if (!title) { showToast('Please enter a title', 'error'); return; }
+          if (cleanItems.length === 0) { showToast('Add at least one item with an amount', 'error'); return; }
+
+          await saveExpenseToCloud({
+            ...(existingExp || {}),
+            title,
+            paidBy,
+            currency,
+            exchangeRate,
+            items: cleanItems,
+            receiptImage: modalReceipt,
+            date: exp.date || new Date().toISOString().slice(0, 10),
+          });
+          closeModal();
+        };
+      };
+
+      renderForm();
+    }
+
+    // =========================================================================
+    // 7. Rendering
+    // =========================================================================
+    function updateChrome() {
+      const trip = getActiveTrip();
+      const inRoom = activeTab !== 'landing' && !!activeRoomCode;
+
+      document.getElementById('header-trip-name').textContent = inRoom ? trip.name : 'evenly';
+      const roomBadge = document.getElementById('header-room-badge');
+      if (inRoom) {
+        roomBadge.textContent = trip.roomCode;
+        roomBadge.classList.remove('hidden');
+      } else {
+        roomBadge.classList.add('hidden');
+      }
+
+      const desktopTabs = document.getElementById('desktop-nav-tabs');
+      const headerActions = document.getElementById('header-actions');
+      const bottomNav = document.getElementById('app-nav-bottom');
+
+      if (inRoom) {
+        desktopTabs.classList.remove('hidden');
+        desktopTabs.classList.add('hidden', 'md:flex');
+        headerActions.classList.remove('hidden');
+        headerActions.classList.add('flex');
+        bottomNav.classList.remove('hidden');
+      } else {
+        desktopTabs.classList.add('hidden');
+        desktopTabs.classList.remove('md:flex');
+        headerActions.classList.add('hidden');
+        headerActions.classList.remove('flex');
+        bottomNav.classList.add('hidden');
+      }
+
+      const expDesk = document.getElementById('tab-desktop-expenses');
+      const setDesk = document.getElementById('tab-desktop-settle');
+      const expMob = document.getElementById('tab-mobile-expenses');
+      const setMob = document.getElementById('tab-mobile-settle');
+
+      if (activeTab === 'expenses') {
+        expDesk.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-brand shadow-sm';
+        setDesk.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-brand';
+        expMob.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-brand font-semibold text-[11px] transition';
+        setMob.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-slate-500 font-semibold text-[11px] transition';
+      } else {
+        setDesk.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-brand shadow-sm';
+        expDesk.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-brand';
+        setMob.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-brand font-semibold text-[11px] transition';
+        expMob.className = 'flex flex-col items-center gap-1 py-1.5 px-4 rounded-xl text-slate-500 font-semibold text-[11px] transition';
+      }
+    }
+
+    function renderLanding() {
+      return `
+        <div class="max-w-md mx-auto pt-6 sm:pt-12 pb-12">
+          <div class="text-center mb-8">
+            <div class="w-16 h-16 rounded-2xl bg-brand flex items-center justify-center mx-auto mb-4 shadow-lg shadow-brand/25">
+              <!-- Evenly app icon mark -->
+              <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <path d="M16 47 A34 34 0 0 1 84 47 Z" fill="#ffffff" />
+                <path d="M16 53 A34 34 0 0 0 75 76 L64 65 A20 20 0 0 1 30 53 Z" fill="#a3bfa9" />
+              </svg>
+            </div>
+            <h1 class="text-3xl font-extrabold text-brand tracking-tight lowercase">evenly</h1>
+            <p class="text-sm text-slate-500 max-w-[300px] mx-auto mt-1.5">Split group activity expenses in real time. No accounts or passwords needed.</p>
+          </div>
+
+          <!-- Join Room -->
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 mb-4">
+            <h2 class="text-sm font-bold text-brand mb-3">Join an Existing Room</h2>
+            <div class="flex gap-2">
+              <input id="input-join-code" type="text" maxlength="6" placeholder="e.g. TKY842" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 uppercase font-mono text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-sage" />
+              <button id="btn-join-room" type="button" class="px-5 py-3 rounded-xl bg-brand hover:bg-brand-light text-white text-sm font-semibold transition">Join</button>
+            </div>
+            <button id="btn-sample-room" type="button" class="w-full mt-3 py-2.5 rounded-xl bg-brand-sage-soft hover:bg-[#dfe9e2] text-brand text-xs font-semibold transition">
+              Open Sample Room: Tokyo 2026 (TKY842)
+            </button>
+          </div>
+
+          <!-- Create Room -->
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+            <h2 class="text-sm font-bold text-brand mb-3">Create a New Room</h2>
+            <div class="space-y-3">
+              <input id="input-create-name" type="text" placeholder="Event or trip name (e.g. Weekend Dinner)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sage" />
+              <div class="grid grid-cols-3 gap-2">
+                <select id="input-create-currency" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-sage">
+                  ${CURRENCIES.map(c => `<option value="${c.code}">${c.code}</option>`).join('')}
+                </select>
+                <input id="input-create-members" type="text" placeholder="Members (e.g. Alex, Jamie, Sam)" class="col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sage" />
+              </div>
+              <button id="btn-create-room" type="button" class="w-full py-3 rounded-xl bg-brand-sage hover:bg-[#5e8368] text-white text-sm font-semibold shadow-sm shadow-brand-sage/20 transition">
+                Create Room
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExpenses() {
+      const trip = getActiveTrip();
+      const { totalSpend, unclaimedCount } = calculateBalances();
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Sticky Summary Sidebar -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div>
+                  <div class="text-xs font-semibold text-slate-500">Total Group Spend</div>
+                  <div class="text-3xl font-extrabold text-brand mt-0.5">${formatMoney(totalSpend, trip.homeCurrency)}</div>
+                </div>
+                ${unclaimedCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">${unclaimedCount} unclaimed</span>` : `<span class="px-2.5 py-1 rounded-full bg-brand-sage-soft text-brand text-[11px] font-bold">All claimed</span>`}
+              </div>
+
+              <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                <span class="text-slate-500">Room: <strong class="font-mono text-brand">${escapeHtml(trip.roomCode)}</strong></span>
+                <button onclick="openShareModal()" class="text-brand-sage font-semibold hover:text-brand">Share Link →</button>
+              </div>
+            </div>
+
+            <!-- Member Identity Switcher -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+              <div class="text-xs font-semibold text-slate-500 mb-2.5">Tap who you are (to claim items):</div>
+              <div class="flex flex-wrap gap-2">
+                ${trip.members.map(m => {
+                  const active = m.id === currentUserId;
+                  return `<button data-select-user="${m.id}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+                    active ? 'border-brand bg-brand text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }">${escapeHtml(m.name)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <button onclick="openExpenseModal()" type="button" class="hidden lg:flex w-full py-3.5 rounded-2xl bg-brand hover:bg-brand-light text-white text-sm font-bold items-center justify-center gap-2 shadow-sm shadow-brand/20 transition">
+              <span>+ Add Expense</span>
+            </button>
+          </aside>
+
+          <!-- Right Expenses Grid -->
+          <section class="lg:col-span-8">
+            ${expenses.length === 0 ? `
+              <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
+                <div class="text-base font-bold text-brand mb-1">No expenses yet</div>
+                <p class="text-xs text-slate-500 mb-4">Tap + Add Expense to split a receipt or activity.</p>
+                <button onclick="openExpenseModal()" type="button" class="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-light text-white text-xs font-semibold">+ Add Expense</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${expenses.map(exp => {
+                  const payer = getMember(exp.paidBy);
+                  const totalHome = getExpenseHomeTotal(exp);
+                  const totalOrig = (exp.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+                  return `
+                    <article class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
+                      <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="min-w-0">
+                          <h3 class="text-sm font-extrabold text-brand truncate">${escapeHtml(exp.title)}</h3>
+                          <div class="text-[11px] text-slate-500 mt-0.5">Paid by <span class="font-semibold text-slate-700">${escapeHtml(payer.name)}</span> · ${escapeHtml(exp.date || '')}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="text-sm font-extrabold text-brand">${formatMoney(totalHome, trip.homeCurrency)}</div>
+                          ${exp.currency !== trip.homeCurrency ? `<div class="text-[10px] text-slate-400 font-medium">${formatMoney(totalOrig, exp.currency)}</div>` : ''}
+                        </div>
+                      </div>
+
+                      <div class="space-y-2 flex-1">
+                        ${(exp.items || []).map(it => {
+                          const claimers = Array.isArray(it.claimedBy) ? it.claimedBy : [];
+                          const iClaimed = claimers.includes(currentUserId);
+                          return `
+                            <button data-claim-exp="${exp.id}" data-claim-item="${it.id}" type="button" class="w-full text-left p-2.5 rounded-xl border transition ${
+                              iClaimed ? 'border-brand-sage/40 bg-brand-sage-soft' : 'border-slate-100 bg-slate-50/60 hover:bg-slate-100/80'
+                            }">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(it.name)}</span>
+                                <span class="text-xs font-bold text-slate-700 shrink-0">${formatMoney(it.amount, exp.currency)}</span>
+                              </div>
+                              <div class="flex items-center gap-1 flex-wrap mt-1.5">
+                                ${claimers.length === 0 ? `<span class="text-[10px] font-semibold text-amber-600">Tap to claim</span>` : claimers.map(cid => {
+                                  const cm = getMember(cid);
+                                  return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${cm.color}">${escapeHtml(cm.name)}</span>`;
+                                }).join('')}
+                              </div>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+
+                      <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-100">
+                        <span class="text-[11px] text-slate-400">${exp.receiptImage ? '📎 Receipt attached' : ''}</span>
+                        <button data-edit-exp="${exp.id}" type="button" class="text-xs font-semibold text-slate-500 hover:text-brand transition">Edit →</button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderSettle() {
+      const trip = getActiveTrip();
+      const { paid, owed, net, transfers } = calculateBalances();
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+            <div>
+              <button onclick="activeTab='expenses'; render();" type="button" class="text-xs font-semibold text-brand-sage hover:text-brand mb-1 inline-flex items-center gap-1">
+                ← Back to Expenses
+              </button>
+              <h2 class="text-xl font-extrabold text-brand">Settle Up</h2>
+              <p class="text-xs text-slate-500">Minimum transfers to square everyone up in <strong>${escapeHtml(trip.homeCurrency)}</strong>.</p>
+            </div>
+            <button id="btn-copy-summary" type="button" class="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-light text-white text-xs font-semibold transition shrink-0">
+              Copy Summary for Chat
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Net Balances -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+              <h3 class="text-sm font-extrabold text-brand mb-3">Net Balances</h3>
+              <div class="space-y-2.5">
+                ${trip.members.map(m => {
+                  const val = net[m.id] || 0;
+                  const pos = val >= 0;
+                  return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold ${m.color}">${escapeHtml(m.name[0] || '?')}</span>
+                        <div>
+                          <div class="text-xs font-bold text-slate-900">${escapeHtml(m.name)}</div>
+                          <div class="text-[10px] text-slate-500">Paid ${formatMoney(paid[m.id], trip.homeCurrency)} · Share ${formatMoney(owed[m.id], trip.homeCurrency)}</div>
+                        </div>
+                      </div>
+                      <span class="text-sm font-extrabold ${Math.abs(val) < 0.01 ? 'text-slate-400' : pos ? 'text-brand-sage' : 'text-rose-600'}">
+                        ${pos ? '+' : ''}${formatMoney(val, trip.homeCurrency)}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Who Pays Whom -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+              <h3 class="text-sm font-extrabold text-brand mb-3">Who Pays Whom</h3>
+              ${transfers.length === 0 ? `
+                <div class="p-8 text-center text-xs text-slate-500 bg-slate-50 rounded-2xl">Everyone is all settled up! 🎉</div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${transfers.map(t => {
+                    const from = getMember(t.from);
+                    const to = getMember(t.to);
+                    return `
+                      <div class="flex items-center justify-between p-3.5 rounded-2xl bg-brand-sage-soft border border-brand-sage/20">
+                        <div class="text-xs font-semibold text-slate-800">
+                          <span class="font-bold">${escapeHtml(from.name)}</span>
+                          <span class="text-slate-400 mx-1">→</span>
+                          <span class="font-bold">${escapeHtml(to.name)}</span>
+                        </div>
+                        <span class="text-sm font-extrabold text-brand">${formatMoney(t.amount, trip.homeCurrency)}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateChrome();
+      const main = document.getElementById('main-content');
+      if (activeTab === 'landing') {
+        main.innerHTML = renderLanding();
+        document.getElementById('btn-join-room').onclick = () => joinRoom(document.getElementById('input-join-code').value);
+        document.getElementById('btn-sample-room').onclick = () => joinRoom('TKY842');
+        document.getElementById('btn-create-room').onclick = () => {
+          const name = document.getElementById('input-create-name').value.trim();
+          const currency = document.getElementById('input-create-currency').value;
+          const members = document.getElementById('input-create-members').value.split(',').map(s => s.trim()).filter(Boolean);
+          if (!name) { showToast('Enter a room name', 'error'); return; }
+          if (members.length < 2) { showToast('Add at least 2 member names', 'error'); return; }
+          createNewRoom(name, currency, members);
+        };
+      } else if (activeTab === 'expenses') {
+        main.innerHTML = renderExpenses();
+        document.querySelectorAll('[data-select-user]').forEach(btn => {
+          btn.onclick = () => { currentUserId = btn.dataset.selectUser; render(); };
+        });
+        document.querySelectorAll('[data-claim-exp]').forEach(btn => {
+          btn.onclick = () => toggleClaim(btn.dataset.claimExp, btn.dataset.claimItem);
+        });
+        document.querySelectorAll('[data-edit-exp]').forEach(btn => {
+          btn.onclick = () => {
+            const exp = expenses.find(e => e.id === btn.dataset.editExp);
+            if (exp) openExpenseModal(exp);
+          };
+        });
+      } else {
+        main.innerHTML = renderSettle();
+        document.getElementById('btn-copy-summary').onclick = async () => {
+          const trip = getActiveTrip();
+          const { transfers, totalSpend } = calculateBalances();
+          const lines = [
+            `📊 ${trip.name} — Evenly Summary`,
+            `Total Spend: ${formatMoney(totalSpend, trip.homeCurrency)}`,
+            '',
+            transfers.length ? 'Transfers:' : 'Everyone is all settled up!',
+            ...transfers.map(t => `• ${getMember(t.from).name} → ${getMember(t.to).name}: ${formatMoney(t.amount, trip.homeCurrency)}`),
+          ];
+          const ok = await copyText(lines.join('\n'));
+          showToast(ok ? 'Summary copied for chat!' : 'Could not copy summary', ok ? 'success' : 'error');
+        };
+      }
+    }
+
+    // =========================================================================
+    // 8. Global Event Listeners & Boot
+    // =========================================================================
+    document.getElementById('tab-desktop-expenses').onclick = () => { activeTab = 'expenses'; render(); };
+    document.getElementById('tab-desktop-settle').onclick = () => { activeTab = 'settle'; render(); };
+    document.getElementById('tab-mobile-expenses').onclick = () => { activeTab = 'expenses'; render(); };
+    document.getElementById('tab-mobile-settle').onclick = () => { activeTab = 'settle'; render(); };
+    document.getElementById('tab-mobile-add').onclick = () => openExpenseModal();
+    document.getElementById('btn-header-add').onclick = () => openExpenseModal();
+    document.getElementById('btn-header-share').onclick = () => openShareModal();
+    document.getElementById('btn-open-trip-modal').onclick = () => openTripModal();
+
+    window.onload = () => {
+      initFirebase();
+    };
   </script>
 </body>
 </html>
