@@ -822,6 +822,8 @@
       let modalReceipt = exp.receiptImage || null;
       let ocrStatus = '';
       let isScanningOcr = false;
+      // Default to 'simple' if 1 item (or brand new), 'itemised' if multiple items exist
+      let splitMode = (existingExp && modalItems.length > 1) ? 'itemised' : 'simple';
 
       const captureFormFields = () => {
         const titleEl = document.getElementById('exp-title');
@@ -839,6 +841,10 @@
       };
 
       const renderForm = () => {
+        // Ensure at least one item row exists in Simple mode
+        if (splitMode === 'simple' && modalItems.length === 0) {
+          modalItems = [{ id: generateId(), name: exp.title || 'Shared Expense', amount: '', claimedBy: trip.members.map(m => m.id) }];
+        }
         const subtotal = modalItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
         const svcPct = Math.max(0, Number(exp.serviceChargePct) || 0);
         const gstPct = Math.max(0, Number(exp.gstPct) || 0);
@@ -856,7 +862,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Title</label>
-                <input id="exp-title" type="text" value="${escapeHtml(exp.title)}" placeholder="e.g. Dinner at Lau Pa Sat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-sage text-sm" />
+                <input id="exp-title" type="text" value="${escapeHtml(exp.title)}" placeholder="e.g. Go-Karting or Dinner at Lau Pa Sat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-sage text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Paid By</label>
@@ -878,22 +884,78 @@
               </div>
             </div>
 
-            <!-- Line Items -->
+            <!-- Split Mode Toggle -->
             <div class="mb-4">
-              <div class="flex items-center justify-between mb-2">
-                <label class="text-xs font-semibold text-slate-600">Items</label>
-                <button id="btn-add-item-row" type="button" class="text-xs font-semibold text-brand-sage hover:text-brand">+ Add Item</button>
-              </div>
-              <div id="modal-items-list" class="space-y-2">
-                ${modalItems.map((it, i) => `
-                  <div class="flex items-center gap-2">
-                    <input data-idx="${i}" data-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Item name" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
-                    <input data-idx="${i}" data-field="amount" type="number" step="0.01" value="${it.amount}" placeholder="0.00" class="w-24 sm:w-28 px-3 py-2 rounded-xl border border-slate-200 text-sm text-right" />
-                    ${modalItems.length > 1 ? `<button data-remove="${i}" type="button" class="p-2 text-slate-400 hover:text-rose-500">✕</button>` : ''}
-                  </div>
-                `).join('')}
+              <div class="inline-flex p-1 rounded-xl bg-slate-100 w-full sm:w-auto">
+                <button id="btn-mode-simple" type="button" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-semibold transition ${splitMode === 'simple' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-brand'}">
+                  Simple (Even Split)
+                </button>
+                <button id="btn-mode-itemised" type="button" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-semibold transition ${splitMode === 'itemised' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-brand'}">
+                  Itemised Receipt
+                </button>
               </div>
             </div>
+
+            ${splitMode === 'simple' ? `
+              <!-- Simple Even Split Mode -->
+              <div class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Total Amount (${escapeHtml(exp.currency)})</label>
+                  <input id="simple-amount" type="number" step="0.01" value="${modalItems[0]?.amount ?? ''}" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sage text-sm font-semibold" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-semibold text-slate-600">Split evenly among:</label>
+                    <button id="btn-simple-all" type="button" class="text-[11px] font-semibold text-brand-sage hover:text-brand">Toggle All</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${trip.members.map(m => {
+                      const list = Array.isArray(modalItems[0]?.claimedBy) ? modalItems[0].claimedBy : [];
+                      const active = list.includes(m.id);
+                      return `<button data-simple-claim="${m.id}" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+                        active ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-100'
+                      }">${escapeHtml(m.name)}</button>`;
+                    }).join('')}
+                  </div>
+                  ${(() => {
+                    const count = (modalItems[0]?.claimedBy || []).length;
+                    const each = count > 0 ? grandTotal / count : 0;
+                    return count > 0 ? `<div class="text-[11px] text-slate-500 mt-2">Each of the ${count} selected pays <strong>${formatMoney(each, exp.currency)}</strong>${svcPct > 0 || gstPct > 0 ? ' (incl. tax/svc)' : ''}</div>` : `<div class="text-[11px] text-amber-600 mt-2 font-semibold">Select at least 1 person</div>`;
+                  })()}
+                </div>
+              </div>
+            ` : `
+              <!-- Itemised Line Items Mode -->
+              <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-semibold text-slate-600">Items & Who Shared Each</label>
+                  <button id="btn-add-item-row" type="button" class="text-xs font-semibold text-brand-sage hover:text-brand">+ Add Item</button>
+                </div>
+                <div id="modal-items-list" class="space-y-2.5">
+                  ${modalItems.map((it, i) => {
+                    const claimers = Array.isArray(it.claimedBy) ? it.claimedBy : [];
+                    return `
+                      <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center gap-2">
+                          <input data-idx="${i}" data-field="name" type="text" value="${escapeHtml(it.name)}" placeholder="Item name" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                          <input data-idx="${i}" data-field="amount" type="number" step="0.01" value="${it.amount}" placeholder="0.00" class="w-24 sm:w-28 shrink-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-right" />
+                          ${modalItems.length > 1 ? `<button data-remove="${i}" type="button" class="p-1.5 text-slate-400 hover:text-rose-500 shrink-0">✕</button>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <span class="text-[10px] font-semibold text-slate-400 mr-1">Split:</span>
+                          ${trip.members.map(m => {
+                            const active = claimers.includes(m.id);
+                            return `<button data-item-claim-idx="${i}" data-member-id="${m.id}" type="button" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold transition border ${
+                              active ? 'border-brand bg-brand text-white' : 'border-slate-200 bg-white text-slate-400 hover:text-slate-700'
+                            }">${escapeHtml(m.name)}</button>`;
+                          }).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `}
 
             <!-- Service Charge & GST Split -->
             <div class="mb-4 p-3.5 rounded-2xl bg-brand-sage-soft/70 border border-brand-sage/20">
@@ -999,11 +1061,77 @@
         document.getElementById('exp-svc').onchange = () => { captureFormFields(); renderForm(); };
         document.getElementById('exp-gst').onchange = () => { captureFormFields(); renderForm(); };
 
+        // Split mode switcher
+        document.getElementById('btn-mode-simple').onclick = () => {
+          captureFormFields();
+          splitMode = 'simple';
+          if (modalItems.length > 1) {
+            const sum = modalItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+            modalItems = [{
+              id: modalItems[0]?.id || generateId(),
+              name: exp.title || 'Shared Expense',
+              amount: sum > 0 ? Number(sum.toFixed(2)) : '',
+              claimedBy: modalItems[0]?.claimedBy?.length ? modalItems[0].claimedBy : trip.members.map(m => m.id),
+            }];
+          }
+          renderForm();
+        };
+        document.getElementById('btn-mode-itemised').onclick = () => {
+          captureFormFields();
+          splitMode = 'itemised';
+          renderForm();
+        };
+
+        // Bind Simple mode inputs
+        const simpleAmtEl = document.getElementById('simple-amount');
+        if (simpleAmtEl) {
+          simpleAmtEl.oninput = (e) => {
+            if (!modalItems[0]) modalItems[0] = { id: generateId(), name: exp.title || 'Shared Expense', amount: '', claimedBy: trip.members.map(m => m.id) };
+            modalItems[0].amount = e.target.value;
+          };
+          simpleAmtEl.onchange = () => { captureFormFields(); renderForm(); };
+        }
+        const simpleAllBtn = document.getElementById('btn-simple-all');
+        if (simpleAllBtn) {
+          simpleAllBtn.onclick = () => {
+            captureFormFields();
+            const current = Array.isArray(modalItems[0]?.claimedBy) ? modalItems[0].claimedBy : [];
+            modalItems[0].claimedBy = current.length === trip.members.length ? [] : trip.members.map(m => m.id);
+            renderForm();
+          };
+        }
+        document.querySelectorAll('[data-simple-claim]').forEach(btn => {
+          btn.onclick = () => {
+            captureFormFields();
+            const uid = btn.dataset.simpleClaim;
+            const list = Array.isArray(modalItems[0]?.claimedBy) ? [...modalItems[0].claimedBy] : [];
+            const idx = list.indexOf(uid);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(uid);
+            modalItems[0].claimedBy = list;
+            renderForm();
+          };
+        });
+
+        // Bind Itemised mode inputs & per-item member claim pills
         document.querySelectorAll('#modal-items-list input').forEach(inp => {
           inp.oninput = (e) => {
             const idx = Number(e.target.dataset.idx);
             const field = e.target.dataset.field;
             modalItems[idx][field] = e.target.value;
+          };
+        });
+        document.querySelectorAll('[data-item-claim-idx]').forEach(btn => {
+          btn.onclick = () => {
+            captureFormFields();
+            const i = Number(btn.dataset.itemClaimIdx);
+            const uid = btn.dataset.memberId;
+            const list = Array.isArray(modalItems[i]?.claimedBy) ? [...modalItems[i].claimedBy] : [];
+            const pos = list.indexOf(uid);
+            if (pos >= 0) list.splice(pos, 1);
+            else list.push(uid);
+            modalItems[i].claimedBy = list;
+            renderForm();
           };
         });
         document.querySelectorAll('[data-remove]').forEach(btn => {
@@ -1013,11 +1141,14 @@
             renderForm();
           };
         });
-        document.getElementById('btn-add-item-row').onclick = () => {
-          captureFormFields();
-          modalItems.push({ id: generateId(), name: '', amount: '', claimedBy: trip.members.map(m => m.id) });
-          renderForm();
-        };
+        const addItemBtn = document.getElementById('btn-add-item-row');
+        if (addItemBtn) {
+          addItemBtn.onclick = () => {
+            captureFormFields();
+            modalItems.push({ id: generateId(), name: '', amount: '', claimedBy: trip.members.map(m => m.id) });
+            renderForm();
+          };
+        }
 
         const scanBtn = document.getElementById('btn-scan-ocr');
         if (scanBtn) scanBtn.onclick = handleScan;
@@ -1028,6 +1159,7 @@
           try {
             captureFormFields();
             modalReceipt = await compressImageFile(file);
+            splitMode = 'itemised';
             ocrStatus = 'Receipt attached! Auto-scanning…';
             renderForm();
             showToast('Receipt compressed & attached', 'success');
@@ -1052,11 +1184,16 @@
           const exchangeRate = Number(exp.exchangeRate) || 1;
           const serviceChargePct = Math.max(0, Number(exp.serviceChargePct) || 0);
           const gstPct = Math.max(0, Number(exp.gstPct) || 0);
+
+          if (!title) { showToast('Please enter a title', 'error'); return; }
+
+          if (splitMode === 'simple' && modalItems[0]) {
+            modalItems[0].name = title;
+          }
           const cleanItems = modalItems
             .map(it => ({ ...it, name: (it.name || '').trim(), amount: Number(it.amount) || 0 }))
             .filter(it => it.name && it.amount > 0);
 
-          if (!title) { showToast('Please enter a title', 'error'); return; }
           if (cleanItems.length === 0) { showToast('Add at least one item with an amount', 'error'); return; }
 
           await saveExpenseToCloud({
