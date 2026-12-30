@@ -824,6 +824,7 @@
       let isScanningOcr = false;
       // Default to 'simple' if 1 item (or brand new), 'itemised' if multiple items exist
       let splitMode = (existingExp && modalItems.length > 1) ? 'itemised' : 'simple';
+      let showTaxSection = (Number(exp.serviceChargePct) > 0 || Number(exp.gstPct) > 0);
 
       const captureFormFields = () => {
         const titleEl = document.getElementById('exp-title');
@@ -958,27 +959,39 @@
             `}
 
             <!-- Service Charge & GST Split -->
-            <div class="mb-4 p-3.5 rounded-2xl bg-brand-sage-soft/70 border border-brand-sage/20">
-              <div class="flex items-center justify-between gap-2 mb-2.5">
-                <span class="text-xs font-bold text-brand">Service Charge & GST</span>
-                <button id="btn-sg-preset" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-brand-sage/30 text-[11px] font-semibold text-brand hover:bg-brand-sage-soft transition">
-                  + SG 10% & 9%
-                </button>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 mb-2.5">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Service Charge (%)</label>
-                  <input id="exp-svc" type="number" min="0" step="0.5" value="${svcPct}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            <div class="mb-4 rounded-2xl bg-brand-sage-soft/70 border border-brand-sage/20 overflow-hidden">
+              <button id="btn-toggle-tax" type="button" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-brand-sage-soft transition">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-brand">Service Charge & GST</span>
+                  ${(svcPct > 0 || gstPct > 0) ? `<span class="px-1.5 py-0.5 rounded bg-white text-[10px] font-semibold text-brand-sage border border-brand-sage/20">${[svcPct > 0 ? `${svcPct}% svc` : '', gstPct > 0 ? `${gstPct}% GST` : ''].filter(Boolean).join(' + ')}</span>` : `<span class="text-[11px] text-slate-400">Optional</span>`}
                 </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">GST / Tax (%)</label>
-                  <input id="exp-gst" type="number" min="0" step="0.5" value="${gstPct}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                <svg class="w-4 h-4 text-slate-400 transition-transform ${showTaxSection ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              ${showTaxSection ? `
+                <div class="px-3.5 pb-3.5 pt-1 border-t border-brand-sage/15">
+                  <div class="flex justify-end mb-2">
+                    <button id="btn-sg-preset" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-brand-sage/30 text-[11px] font-semibold text-brand hover:bg-brand-sage-soft transition">
+                      + SG 10% & 9%
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-600 mb-1">Service Charge (%)</label>
+                      <input id="exp-svc" type="number" min="0" step="0.5" value="${svcPct}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-600 mb-1">GST / Tax (%)</label>
+                      <input id="exp-gst" type="number" min="0" step="0.5" value="${gstPct}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-600 pt-2 border-t border-brand-sage/20">
+                    <span>Subtotal: <strong>${formatMoney(subtotal, exp.currency)}</strong>${svcPct > 0 ? ` · Svc: ${formatMoney(svcAmt, exp.currency)}` : ''}${gstPct > 0 ? ` · GST: ${formatMoney(gstAmt, exp.currency)}` : ''}</span>
+                    <span class="text-xs font-extrabold text-brand">Total: ${formatMoney(grandTotal, exp.currency)}</span>
+                  </div>
                 </div>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-600 pt-2 border-t border-brand-sage/20">
-                <span>Subtotal: <strong>${formatMoney(subtotal, exp.currency)}</strong>${svcPct > 0 ? ` · Svc: ${formatMoney(svcAmt, exp.currency)}` : ''}${gstPct > 0 ? ` · GST: ${formatMoney(gstAmt, exp.currency)}` : ''}</span>
-                <span class="text-xs font-extrabold text-brand">Total: ${formatMoney(grandTotal, exp.currency)}</span>
-              </div>
+              ` : ''}
             </div>
 
             <!-- Receipt Photo Upload + In-Browser OCR -->
@@ -1039,27 +1052,27 @@
           }
           renderForm();
         };
-
-        document.getElementById('exp-currency').onchange = (e) => {
-          const sel = CURRENCIES.find(c => c.code === e.target.value);
-          const home = CURRENCIES.find(c => c.code === trip.homeCurrency) || { rateToSGD: 1 };
-          if (sel) {
-            exp.currency = sel.code;
-            exp.exchangeRate = Number((sel.rateToSGD / home.rateToSGD).toFixed(4));
-            document.getElementById('exp-rate').value = exp.exchangeRate;
-          }
-        };
-
-        document.getElementById('btn-sg-preset').onclick = () => {
+        document.getElementById('btn-toggle-tax').onclick = () => {
           captureFormFields();
-          exp.serviceChargePct = 10;
-          exp.gstPct = 9;
+          showTaxSection = !showTaxSection;
           renderForm();
-          showToast('Applied 10% Service Charge + 9% GST', 'success');
         };
 
-        document.getElementById('exp-svc').onchange = () => { captureFormFields(); renderForm(); };
-        document.getElementById('exp-gst').onchange = () => { captureFormFields(); renderForm(); };
+        const sgPresetBtn = document.getElementById('btn-sg-preset');
+        if (sgPresetBtn) {
+          sgPresetBtn.onclick = () => {
+            captureFormFields();
+            exp.serviceChargePct = 10;
+            exp.gstPct = 9;
+            renderForm();
+            showToast('Applied 10% Service Charge + 9% GST', 'success');
+          };
+        }
+
+        const svcInput = document.getElementById('exp-svc');
+        if (svcInput) svcInput.onchange = () => { captureFormFields(); renderForm(); };
+        const gstInput = document.getElementById('exp-gst');
+        if (gstInput) gstInput.onchange = () => { captureFormFields(); renderForm(); };
 
         // Split mode switcher
         document.getElementById('btn-mode-simple').onclick = () => {
