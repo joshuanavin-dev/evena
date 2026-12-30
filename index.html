@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Evenly — Real-Time Group Expense Splitter</title>
+  <title>Evena — Real-Time Group Expense Splitter</title>
   <!-- PWA & Home Screen Installability -->
-  <meta name="theme-color" content="#063226" />
+  <meta name="theme-color" content="#0f1f38" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Evenly" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23063226'/%3E%3Cpath d='M20 47 A30 30 0 0 1 80 47 Z' fill='%23ffffff'/%3E%3Cpath d='M20 53 A30 30 0 0 0 72.5 73 L63.5 64 A18 18 0 0 1 32 53 Z' fill='%2371997c'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23063226'/%3E%3Cpath d='M20 47 A30 30 0 0 1 80 47 Z' fill='%23ffffff'/%3E%3Cpath d='M20 53 A30 30 0 0 0 72.5 73 L63.5 64 A18 18 0 0 1 32 53 Z' fill='%2371997c'/%3E%3C/svg%3E" />
+  <meta name="apple-mobile-web-app-title" content="Evena" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f1f38'/%3E%3Cpath d='M20 47 A30 30 0 0 1 80 47 Z' fill='%23ffffff'/%3E%3Cpath d='M20 53 A30 30 0 0 0 72.5 73 L63.5 64 A18 18 0 0 1 32 53 Z' fill='%23c9a87c'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f1f38'/%3E%3Cpath d='M20 47 A30 30 0 0 1 80 47 Z' fill='%23ffffff'/%3E%3Cpath d='M20 53 A30 30 0 0 0 72.5 73 L63.5 64 A18 18 0 0 1 32 53 Z' fill='%23c9a87c'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -19,12 +19,12 @@
         extend: {
           colors: {
             brand: {
-              DEFAULT: '#063226',
-              dark: '#04241b',
-              light: '#0c4a39',
-              sage: '#71997c',
-              'sage-light': '#a3bfa9',
-              'sage-soft': '#eef4f0',
+              DEFAULT: '#0f1f38',
+              dark: '#091426',
+              light: '#1a3257',
+              sage: '#c9a87c',
+              'sage-light': '#dcc3a1',
+              'sage-soft': '#f5f1ea',
             }
           }
         }
@@ -38,8 +38,8 @@
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f8faf9;
-      color: #063226;
+      background-color: #f8f9fb;
+      color: #0f1f38;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -74,7 +74,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#f8faf9] text-slate-900">
+<body class="min-h-screen flex flex-col bg-[#f8f9fb] text-slate-900">
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
@@ -82,15 +82,15 @@
       <!-- Brand / Active Room -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm shadow-brand/20 shrink-0">
-          <!-- Evenly split-circle mark -->
+          <!-- Evena split-circle mark -->
           <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" aria-hidden="true">
             <path d="M16 47 A34 34 0 0 1 84 47 Z" fill="#ffffff" />
-            <path d="M16 53 A34 34 0 0 0 75 76 L64 65 A20 20 0 0 1 30 53 Z" fill="#a3bfa9" />
+            <path d="M16 53 A34 34 0 0 0 75 76 L64 65 A20 20 0 0 1 30 53 Z" fill="#dcc3a1" />
           </svg>
         </div>
         <div class="min-w-0">
           <button id="btn-open-trip-modal" class="flex items-center gap-1 text-left group" type="button">
-            <h1 id="header-trip-name" class="text-sm sm:text-base font-extrabold text-brand truncate group-hover:text-brand-sage transition">evenly</h1>
+            <h1 id="header-trip-name" class="text-sm sm:text-base font-extrabold text-brand truncate group-hover:text-brand-sage transition">evena</h1>
             <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
@@ -184,6 +184,7 @@
       appId: "1:752383925600:web:308c13120aff3bebde9205"
     };
 
+    // Kept as 'evenly-default' so all existing rooms & expenses remain accessible.
     const APP_ID = 'evenly-default';
     let db = null;
     let auth = null;
@@ -214,7 +215,7 @@
     ];
 
     const MEMBER_COLORS = [
-      'bg-[#e6efe9] text-[#063226]',
+      'bg-[#f5f1ea] text-[#0f1f38]',
       'bg-blue-100 text-blue-700',
       'bg-amber-100 text-amber-800',
       'bg-rose-100 text-rose-700',
@@ -253,7 +254,7 @@
 
     function getActiveTrip() {
       return activeTrip || {
-        name: 'evenly',
+        name: 'evena',
         roomCode: activeRoomCode || '------',
         homeCurrency: 'SGD',
         members: [],
@@ -925,7 +926,7 @@
       const trip = getActiveTrip();
       const inRoom = activeTab !== 'landing' && !!activeRoomCode;
 
-      document.getElementById('header-trip-name').textContent = inRoom ? trip.name : 'evenly';
+      document.getElementById('header-trip-name').textContent = inRoom ? trip.name : 'evena';
       const roomBadge = document.getElementById('header-room-badge');
       if (inRoom) {
         roomBadge.textContent = trip.roomCode;
@@ -975,13 +976,13 @@
         <div class="max-w-md mx-auto pt-6 sm:pt-12 pb-12">
           <div class="text-center mb-8">
             <div class="w-16 h-16 rounded-2xl bg-brand flex items-center justify-center mx-auto mb-4 shadow-lg shadow-brand/25">
-              <!-- Evenly app icon mark -->
+              <!-- Evena app icon mark -->
               <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" aria-hidden="true">
                 <path d="M16 47 A34 34 0 0 1 84 47 Z" fill="#ffffff" />
-                <path d="M16 53 A34 34 0 0 0 75 76 L64 65 A20 20 0 0 1 30 53 Z" fill="#a3bfa9" />
+                <path d="M16 53 A34 34 0 0 0 75 76 L64 65 A20 20 0 0 1 30 53 Z" fill="#dcc3a1" />
               </svg>
             </div>
-            <h1 class="text-3xl font-extrabold text-brand tracking-tight lowercase">evenly</h1>
+            <h1 class="text-3xl font-extrabold text-brand tracking-tight lowercase">evena</h1>
             <p class="text-sm text-slate-500 max-w-[300px] mx-auto mt-1.5">Split group activity expenses in real time. No accounts or passwords needed.</p>
           </div>
 
@@ -992,7 +993,7 @@
               <input id="input-join-code" type="text" maxlength="6" placeholder="e.g. TKY842" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-200 uppercase font-mono text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-sage" />
               <button id="btn-join-room" type="button" class="shrink-0 px-5 py-3 rounded-xl bg-brand hover:bg-brand-light text-white text-sm font-semibold transition">Join</button>
             </div>
-            <button id="btn-sample-room" type="button" class="w-full mt-3 py-2.5 rounded-xl bg-brand-sage-soft hover:bg-[#dfe9e2] text-brand text-xs font-semibold transition">
+            <button id="btn-sample-room" type="button" class="w-full mt-3 py-2.5 rounded-xl bg-brand-sage-soft hover:bg-[#ebe4d8] text-brand text-xs font-semibold transition">
               Open Sample Room: Tokyo 2026 (TKY842)
             </button>
           </div>
@@ -1008,7 +1009,7 @@
                 </select>
                 <input id="input-create-members" type="text" placeholder="Members (e.g. Alex, Jamie, Sam)" class="col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sage" />
               </div>
-              <button id="btn-create-room" type="button" class="w-full py-3 rounded-xl bg-brand-sage hover:bg-[#5e8368] text-white text-sm font-semibold shadow-sm shadow-brand-sage/20 transition">
+              <button id="btn-create-room" type="button" class="w-full py-3 rounded-xl bg-brand-sage hover:bg-[#b89464] text-white text-sm font-semibold shadow-sm shadow-brand-sage/20 transition">
                 Create Room
               </button>
             </div>
@@ -1231,7 +1232,7 @@
           const trip = getActiveTrip();
           const { transfers, totalSpend } = calculateBalances();
           const lines = [
-            `📊 ${trip.name} — Evenly Summary`,
+            `📊 ${trip.name} — Evena Summary`,
             `Total Spend: ${formatMoney(totalSpend, trip.homeCurrency)}`,
             '',
             transfers.length ? 'Transfers:' : 'Everyone is all settled up!',
