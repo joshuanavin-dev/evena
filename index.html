@@ -1094,6 +1094,16 @@
         const newCard = document.getElementById('expense-modal-card');
         if (newCard && prevScrollTop > 0) newCard.scrollTop = prevScrollTop;
 
+        const updateTaxPreview = () => {
+          const previewEl = document.getElementById('tax-preview-line');
+          if (!previewEl) return;
+          const liveSubtotal = splitMode === 'simple'
+            ? (Number(simpleAmount) || 0)
+            : modalItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+          const liveTotal = liveSubtotal * getExpenseTaxMultiplier(exp);
+          previewEl.innerHTML = `<span>Subtotal: <strong>${formatMoney(liveSubtotal, exp.currency)}</strong></span><span>Total w/ Tax: <strong class="text-brand">${formatMoney(liveTotal, exp.currency)}</strong></span>`;
+        };
+
         document.getElementById('btn-mode-simple').onclick = () => {
           captureFormFields();
           splitMode = 'simple';
@@ -1134,16 +1144,27 @@
 
         const svcEl = document.getElementById('exp-svc');
         if (svcEl) {
-          svcEl.oninput = (e) => { exp.serviceChargePct = Math.max(0, Number(e.target.value) || 0); };
+          svcEl.oninput = (e) => {
+            exp.serviceChargePct = Math.max(0, Number(e.target.value) || 0);
+            updateTaxPreview();
+          };
         }
         const gstEl = document.getElementById('exp-gst');
         if (gstEl) {
-          gstEl.oninput = (e) => { exp.gstPct = Math.max(0, Number(e.target.value) || 0); };
+          gstEl.oninput = (e) => {
+            exp.gstPct = Math.max(0, Number(e.target.value) || 0);
+            updateTaxPreview();
+          };
         }
 
         if (splitMode === 'simple') {
           const simpleAmtEl = document.getElementById('simple-amount');
-          if (simpleAmtEl) simpleAmtEl.oninput = (e) => { simpleAmount = e.target.value; };
+          if (simpleAmtEl) {
+            simpleAmtEl.oninput = (e) => {
+              simpleAmount = e.target.value;
+              updateTaxPreview();
+            };
+          }
           document.getElementById('btn-simple-all').onclick = () => {
             captureFormFields();
             simpleClaimers = trip.members.map(m => m.id);
@@ -1165,6 +1186,7 @@
               const idx = Number(e.target.dataset.idx);
               const field = e.target.dataset.field;
               modalItems[idx][field] = e.target.value;
+              if (field === 'amount') updateTaxPreview();
             };
           });
           document.querySelectorAll('[data-toggle-share]').forEach(btn => {
