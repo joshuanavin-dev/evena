@@ -81,13 +81,13 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Brand / Active Room -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm shadow-brand/20 shrink-0">
+        <button id="btn-logo-home" type="button" title="Back to Home" aria-label="Back to Home" class="w-9 h-9 rounded-xl bg-brand hover:bg-brand-light flex items-center justify-center shadow-sm shadow-brand/20 shrink-0 transition active:scale-95">
           <!-- Evena split-circle mark -->
           <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none" aria-hidden="true">
             <path d="M16 47 A34 34 0 0 1 84 47 Z" fill="#ffffff" />
             <path d="M16 53 A34 34 0 0 0 75 76 L64 65 A20 20 0 0 1 30 53 Z" fill="#dcc3a1" />
           </svg>
-        </div>
+        </button>
         <div class="min-w-0">
           <button id="btn-open-trip-modal" class="flex items-center gap-1 text-left group" type="button">
             <h1 id="header-trip-name" class="text-sm sm:text-base font-extrabold text-brand truncate group-hover:text-brand-sage transition">evena</h1>
@@ -168,6 +168,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Tesseract.js for free, in-browser OCR receipt scanning -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <script>
     // =========================================================================
@@ -339,10 +341,58 @@
     // =========================================================================
     // 4. Balance & Settlement Calculations
     // =========================================================================
+    // Multiplier for compounding or additive service charge + GST
+    // In Singapore, standard dining receipts charge 10% Service Charge, then 9% GST on top (subtotal * 1.10 * 1.09).
+    function getExpenseTaxMultiplier(exp) {
+      const sc = Math.max(0, Number(exp.serviceChargePct) || 0);
+      const gst = Math.max(0, Number(exp.gstPct) || 0);
+      return (1 + sc / 100) * (1 + gst / 100);
+    }
+
+    function getExpenseOrigSubtotal(exp) {
+      return (exp.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+    }
+
+    function getExpenseOrigTotal(exp) {
+      return getExpenseOrigSubtotal(exp) * getExpenseTaxMultiplier(exp);
+    }
+
     function getExpenseHomeTotal(exp) {
       const rate = Number(exp.exchangeRate) || 1;
-      const itemsTotal = (exp.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
-      return itemsTotal * rate;
+      return getExpenseOrigTotal(exp) * rate;
+    }
+
+    // Parse raw OCR text into line items (ignoring totals, GST, service charge, change, etc.)
+    function parseReceiptTextToItems(text) {
+      const skipPattern = /\b(sub\s*-?\s*total|total|grand\s*total|balance|change|cash|visa|master|paynow|nets|gst|tax|vat|service\s*charge|svc\s*chg|rounding|discount|tender|paid|amount\s*due|receipt|invoice|tel|date|time|table|pax|thank\s*you)\b/i;
+      const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+
+      for (const line of lines) {
+        if (skipPattern.test(line)) continue;
+        // Match a line ending with a price like "12.50", "S$12.50", "$12.50", "1,200"
+        const m = line.match(/^(.+?)\s+(?:[A-Z]{0,3}[$¥€£RM฿₩]\s*)?(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*$/i);
+        if (!m) continue;
+        const name = m[1].replace(/^[\d]+\s*[xX×]?\s+/, '').trim();
+        const amount = parseFloat(m[2].replace(/,/g, ''));
+        if (!name || name.length < 2 || isNaN(amount) || amount <= 0 || amount > 100000) continue;
+        parsed.push({ name, amount });
+      }
+      return parsed;
+    }
+
+    async function runReceiptOCR(imageDataUrl, onProgress) {
+      if (typeof Tesseract === 'undefined') {
+        throw new Error('OCR engine not loaded');
+      }
+      const result = await Tesseract.recognize(imageDataUrl, 'eng', {
+        logger: (m) => {
+          if (onProgress && m.status === 'recognizing text' && typeof m.progress === 'number') {
+            onProgress(Math.round(m.progress * 100));
+          }
+        }
+      });
+      return parseReceiptTextToItems(result?.data?.text || '');
     }
 
     function calculateBalances() {
@@ -359,12 +409,14 @@
 
       expenses.forEach(exp => {
         const rate = Number(exp.exchangeRate) || 1;
+        const taxMult = getExpenseTaxMultiplier(exp);
         const expTotalHome = getExpenseHomeTotal(exp);
         if (exp.paidBy && paid[exp.paidBy] !== undefined) {
           paid[exp.paidBy] += expTotalHome;
         }
         (exp.items || []).forEach(it => {
-          const amtHome = (Number(it.amount) || 0) * rate;
+          // Service charge & GST are divided proportionally across every item
+          const amtHome = (Number(it.amount) || 0) * taxMult * rate;
           const claimers = Array.isArray(it.claimedBy) ? it.claimedBy.filter(id => owed[id] !== undefined) : [];
           if (claimers.length > 0) {
             const share = amtHome / claimers.length;
@@ -758,6 +810,8 @@
         category: 'Food',
         currency: trip.homeCurrency || 'SGD',
         exchangeRate: 1,
+        serviceChargePct: 0,
+        gstPct: 0,
         paidBy: currentUserId || trip.members[0]?.id,
         date: new Date().toISOString().slice(0, 10),
         items: [{ id: generateId(), name: '', amount: '', claimedBy: trip.members.map(m => m.id) }],
@@ -766,8 +820,32 @@
 
       let modalItems = JSON.parse(JSON.stringify(exp.items));
       let modalReceipt = exp.receiptImage || null;
+      let ocrStatus = '';
+      let isScanningOcr = false;
+
+      const captureFormFields = () => {
+        const titleEl = document.getElementById('exp-title');
+        const paidEl = document.getElementById('exp-paidby');
+        const currEl = document.getElementById('exp-currency');
+        const rateEl = document.getElementById('exp-rate');
+        const svcEl = document.getElementById('exp-svc');
+        const gstEl = document.getElementById('exp-gst');
+        if (titleEl) exp.title = titleEl.value;
+        if (paidEl) exp.paidBy = paidEl.value;
+        if (currEl) exp.currency = currEl.value;
+        if (rateEl) exp.exchangeRate = Number(rateEl.value) || 1;
+        if (svcEl) exp.serviceChargePct = Math.max(0, Number(svcEl.value) || 0);
+        if (gstEl) exp.gstPct = Math.max(0, Number(gstEl.value) || 0);
+      };
 
       const renderForm = () => {
+        const subtotal = modalItems.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+        const svcPct = Math.max(0, Number(exp.serviceChargePct) || 0);
+        const gstPct = Math.max(0, Number(exp.gstPct) || 0);
+        const svcAmt = subtotal * (svcPct / 100);
+        const gstAmt = (subtotal + svcAmt) * (gstPct / 100);
+        const grandTotal = subtotal + svcAmt + gstAmt;
+
         openModal(`
           <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
@@ -817,10 +895,38 @@
               </div>
             </div>
 
-            <!-- Receipt Photo Upload (Auto-compressed) -->
+            <!-- Service Charge & GST Split -->
+            <div class="mb-4 p-3.5 rounded-2xl bg-brand-sage-soft/70 border border-brand-sage/20">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-bold text-brand">Service Charge & GST</span>
+                <button id="btn-sg-preset" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-brand-sage/30 text-[11px] font-semibold text-brand hover:bg-brand-sage-soft transition">
+                  + SG 10% & 9%
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Service Charge (%)</label>
+                  <input id="exp-svc" type="number" min="0" step="0.5" value="${svcPct}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">GST / Tax (%)</label>
+                  <input id="exp-gst" type="number" min="0" step="0.5" value="${gstPct}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-600 pt-2 border-t border-brand-sage/20">
+                <span>Subtotal: <strong>${formatMoney(subtotal, exp.currency)}</strong>${svcPct > 0 ? ` · Svc: ${formatMoney(svcAmt, exp.currency)}` : ''}${gstPct > 0 ? ` · GST: ${formatMoney(gstAmt, exp.currency)}` : ''}</span>
+                <span class="text-xs font-extrabold text-brand">Total: ${formatMoney(grandTotal, exp.currency)}</span>
+              </div>
+            </div>
+
+            <!-- Receipt Photo Upload + In-Browser OCR -->
             <div class="mb-5">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Receipt Photo (Optional, auto-compressed)</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-600">Receipt Photo & Auto-Scan (OCR)</label>
+                ${modalReceipt && !isScanningOcr ? `<button id="btn-scan-ocr" type="button" class="text-xs font-semibold text-brand-sage hover:text-brand">✨ Scan Items</button>` : ''}
+              </div>
               <input id="exp-receipt-file" type="file" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-sage-soft file:text-brand hover:file:bg-slate-200" />
+              ${ocrStatus ? `<div id="ocr-status-text" class="mt-2 text-[11px] font-semibold ${isScanningOcr ? 'text-brand-sage' : 'text-brand'}">${escapeHtml(ocrStatus)}</div>` : ''}
               ${modalReceipt ? `<img src="${modalReceipt}" alt="Receipt" class="mt-2 h-24 rounded-xl border border-slate-200 object-cover" />` : ''}
             </div>
 
@@ -834,6 +940,44 @@
           </div>
         `);
 
+        const handleScan = async () => {
+          if (!modalReceipt || isScanningOcr) return;
+          captureFormFields();
+          isScanningOcr = true;
+          ocrStatus = 'Starting in-browser OCR scan…';
+          renderForm();
+          try {
+            const detected = await runReceiptOCR(modalReceipt, (pct) => {
+              const statusEl = document.getElementById('ocr-status-text');
+              if (statusEl) statusEl.textContent = `Scanning receipt… ${pct}%`;
+            });
+            isScanningOcr = false;
+            if (detected.length > 0) {
+              const existingClean = modalItems.filter(it => (it.name || '').trim() || Number(it.amount) > 0);
+              modalItems = [
+                ...existingClean,
+                ...detected.map(d => ({
+                  id: generateId(),
+                  name: d.name,
+                  amount: d.amount,
+                  claimedBy: trip.members.map(m => m.id),
+                }))
+              ];
+              ocrStatus = `Found ${detected.length} item${detected.length > 1 ? 's' : ''} — please review before saving.`;
+              showToast(`Detected ${detected.length} items from receipt!`, 'success');
+            } else {
+              ocrStatus = 'Could not detect clear line items. Try a brighter, flat photo or add manually.';
+              showToast('No items detected — enter manually', 'info');
+            }
+          } catch (err) {
+            console.error('OCR error:', err);
+            isScanningOcr = false;
+            ocrStatus = 'OCR scan failed. Please add items manually.';
+            showToast('OCR scan failed', 'error');
+          }
+          renderForm();
+        };
+
         document.getElementById('exp-currency').onchange = (e) => {
           const sel = CURRENCIES.find(c => c.code === e.target.value);
           const home = CURRENCIES.find(c => c.code === trip.homeCurrency) || { rateToSGD: 1 };
@@ -844,6 +988,17 @@
           }
         };
 
+        document.getElementById('btn-sg-preset').onclick = () => {
+          captureFormFields();
+          exp.serviceChargePct = 10;
+          exp.gstPct = 9;
+          renderForm();
+          showToast('Applied 10% Service Charge + 9% GST', 'success');
+        };
+
+        document.getElementById('exp-svc').onchange = () => { captureFormFields(); renderForm(); };
+        document.getElementById('exp-gst').onchange = () => { captureFormFields(); renderForm(); };
+
         document.querySelectorAll('#modal-items-list input').forEach(inp => {
           inp.oninput = (e) => {
             const idx = Number(e.target.dataset.idx);
@@ -853,31 +1008,30 @@
         });
         document.querySelectorAll('[data-remove]').forEach(btn => {
           btn.onclick = (e) => {
-            exp.title = document.getElementById('exp-title').value;
-            exp.paidBy = document.getElementById('exp-paidby').value;
-            exp.currency = document.getElementById('exp-currency').value;
-            exp.exchangeRate = Number(document.getElementById('exp-rate').value) || 1;
+            captureFormFields();
             modalItems.splice(Number(e.target.dataset.remove), 1);
             renderForm();
           };
         });
         document.getElementById('btn-add-item-row').onclick = () => {
-          exp.title = document.getElementById('exp-title').value;
-          exp.paidBy = document.getElementById('exp-paidby').value;
-          exp.currency = document.getElementById('exp-currency').value;
-          exp.exchangeRate = Number(document.getElementById('exp-rate').value) || 1;
+          captureFormFields();
           modalItems.push({ id: generateId(), name: '', amount: '', claimedBy: trip.members.map(m => m.id) });
           renderForm();
         };
+
+        const scanBtn = document.getElementById('btn-scan-ocr');
+        if (scanBtn) scanBtn.onclick = handleScan;
 
         document.getElementById('exp-receipt-file').onchange = async (e) => {
           const file = e.target.files?.[0];
           if (!file) return;
           try {
+            captureFormFields();
             modalReceipt = await compressImageFile(file);
-            exp.title = document.getElementById('exp-title').value;
+            ocrStatus = 'Receipt attached! Auto-scanning…';
             renderForm();
             showToast('Receipt compressed & attached', 'success');
+            await handleScan();
           } catch (_) {
             showToast('Could not read image', 'error');
           }
@@ -891,10 +1045,13 @@
         }
 
         document.getElementById('btn-save-exp').onclick = async () => {
-          const title = document.getElementById('exp-title').value.trim();
-          const paidBy = document.getElementById('exp-paidby').value;
-          const currency = document.getElementById('exp-currency').value;
-          const exchangeRate = Number(document.getElementById('exp-rate').value) || 1;
+          captureFormFields();
+          const title = (exp.title || '').trim();
+          const paidBy = exp.paidBy;
+          const currency = exp.currency;
+          const exchangeRate = Number(exp.exchangeRate) || 1;
+          const serviceChargePct = Math.max(0, Number(exp.serviceChargePct) || 0);
+          const gstPct = Math.max(0, Number(exp.gstPct) || 0);
           const cleanItems = modalItems
             .map(it => ({ ...it, name: (it.name || '').trim(), amount: Number(it.amount) || 0 }))
             .filter(it => it.name && it.amount > 0);
@@ -908,6 +1065,8 @@
             paidBy,
             currency,
             exchangeRate,
+            serviceChargePct,
+            gstPct,
             items: cleanItems,
             receiptImage: modalReceipt,
             date: exp.date || new Date().toISOString().slice(0, 10),
@@ -1072,13 +1231,16 @@
                 ${expenses.map(exp => {
                   const payer = getMember(exp.paidBy);
                   const totalHome = getExpenseHomeTotal(exp);
-                  const totalOrig = (exp.items || []).reduce((s, it) => s + (Number(it.amount) || 0), 0);
+                  const totalOrig = getExpenseOrigTotal(exp);
+                  const svcPct = Number(exp.serviceChargePct) || 0;
+                  const gstPct = Number(exp.gstPct) || 0;
+                  const taxNote = [svcPct > 0 ? `+${svcPct}% svc` : '', gstPct > 0 ? `+${gstPct}% GST` : ''].filter(Boolean).join(' ');
                   return `
                     <article class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
                       <div class="flex items-start justify-between gap-2 mb-3">
                         <div class="min-w-0">
                           <h3 class="text-sm font-extrabold text-brand truncate">${escapeHtml(exp.title)}</h3>
-                          <div class="text-[11px] text-slate-500 mt-0.5">Paid by <span class="font-semibold text-slate-700">${escapeHtml(payer.name)}</span> · ${escapeHtml(exp.date || '')}</div>
+                          <div class="text-[11px] text-slate-500 mt-0.5">Paid by <span class="font-semibold text-slate-700">${escapeHtml(payer.name)}</span> · ${escapeHtml(exp.date || '')}${taxNote ? ` · <span class="text-brand-sage font-semibold">${taxNote}</span>` : ''}</div>
                         </div>
                         <div class="text-right shrink-0">
                           <div class="text-sm font-extrabold text-brand">${formatMoney(totalHome, trip.homeCurrency)}</div>
@@ -1255,6 +1417,9 @@
     document.getElementById('btn-header-add').onclick = () => openExpenseModal();
     document.getElementById('btn-header-share').onclick = () => openShareModal();
     document.getElementById('btn-open-trip-modal').onclick = () => openTripModal();
+    document.getElementById('btn-logo-home').onclick = () => {
+      if (activeRoomCode) leaveRoom();
+    };
 
     window.onload = () => {
       initFirebase();
